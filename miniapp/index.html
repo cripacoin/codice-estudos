@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Códice de Estudos — Visualizador de Manuscritos</title>
+  <title>Códice de Estudos — Scriptorium</title>
 
   <!-- Integração oficial do Telegram Mini App -->
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
-  <!-- Tailwind CSS para layout responsivo -->
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- Fontes clássicas tradicionais (Cinzel, Cinzel Decorative e EB Garamond) -->
+  <!-- Fontes clássicas tradicionais -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet" />
@@ -44,13 +44,11 @@
       background-color: var(--wood-dark);
       color: var(--parchment-light);
       font-family: 'EB Garamond', Georgia, serif;
-      touch-action: none;
     }
 
-    /* Fundo de madeira monástica escura com vinheta */
     .monastic-bg {
       background:
-        radial-gradient(ellipse at center, rgba(56, 38, 25, 0.45) 0%, rgba(26, 18, 12, 0.92) 75%, #120B07 100%),
+        radial-gradient(ellipse at center, rgba(56, 38, 25, 0.45) 0%, rgba(26, 18, 12, 0.94) 75%, #120B07 100%),
         repeating-linear-gradient(
           90deg,
           rgba(255, 235, 205, 0.015) 0px,
@@ -65,7 +63,6 @@
     .font-cinzel-dec { font-family: 'Cinzel Decorative', serif; }
     .font-garamond { font-family: 'EB Garamond', serif; }
 
-    /* Superfície da folha de pergaminho */
     .parchment-sheet {
       background:
         radial-gradient(circle at 20% 15%, rgba(255, 250, 238, 0.55) 0%, transparent 45%),
@@ -81,7 +78,6 @@
       overflow: hidden;
     }
 
-    /* Capa de couro bordô-escuro */
     .leather-cover {
       background:
         radial-gradient(circle at 30% 20%, rgba(122, 42, 38, 0.35) 0%, transparent 55%),
@@ -94,10 +90,7 @@
       border: 1px solid rgba(184, 146, 74, 0.35);
     }
 
-    /* Animações de virada de página */
-    .stage-perspective {
-      perspective: 1600px;
-    }
+    .stage-perspective { perspective: 1600px; }
 
     @keyframes flipNextOut {
       0% { transform: rotateY(0deg) translateX(0); opacity: 1; }
@@ -121,7 +114,6 @@
     .anim-prev-out { animation: flipPrevOut 0.24s ease-in forwards; transform-origin: right center; }
     .anim-prev-in  { animation: flipPrevIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards; transform-origin: right center; }
 
-    /* Sombra sutil de varredura durante a virada */
     .page-shadow-sweep {
       pointer-events: none;
       position: absolute;
@@ -131,9 +123,8 @@
       transition: opacity 0.25s ease;
     }
 
-    /* Barras flutuantes e transições de tela cheia */
     .hud-bar {
-      background: rgba(24, 16, 11, 0.88);
+      background: rgba(24, 16, 11, 0.92);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       border-color: rgba(184, 146, 74, 0.28);
@@ -151,20 +142,18 @@
       pointer-events: none;
     }
 
-    /* Botão discreto para sair da tela cheia */
     .exit-fs-btn {
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.25s ease;
     }
     body.fullscreen-mode .exit-fs-btn {
-      opacity: 0.88;
+      opacity: 0.9;
       pointer-events: auto;
     }
 
-    /* Gavetas (Índice e Notas) */
     .drawer-backdrop {
-      background: rgba(10, 6, 4, 0.68);
+      background: rgba(10, 6, 4, 0.72);
       backdrop-filter: blur(4px);
       transition: opacity 0.25s ease;
     }
@@ -172,45 +161,48 @@
       transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* Scrollbar discreta */
     .custom-scroll::-webkit-scrollbar { width: 5px; }
     .custom-scroll::-webkit-scrollbar-track { background: transparent; }
     .custom-scroll::-webkit-scrollbar-thumb { background: rgba(184, 146, 74, 0.35); border-radius: 999px; }
 
-    /* Toast de feedback */
     .toast-box {
       transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .selectable-text {
+      user-select: text;
+      -webkit-user-select: text;
     }
   </style>
 </head>
 <body class="monastic-bg flex flex-col h-full w-full overflow-hidden">
 
   <!-- =====================================================================
-       BARRA SUPERIOR FLUTUANTE
+       BARRA SUPERIOR COM BOTÃO DE MENU NO CANTO ESQUERDO
   ===================================================================== -->
   <header class="hud-bar hud-top fixed top-0 left-0 right-0 z-30 border-b px-3 py-2.5 flex items-center justify-between gap-2">
-    <button id="btnOpenIndex" type="button" aria-label="Abrir Índice"
-      class="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#2A1D14]/90 border border-[#B8924A]/35 text-[#F2E7CF] hover:bg-[#3A281C] active:scale-95 transition">
+    <button id="btnOpenMenu" type="button" aria-label="Abrir Menu Lateral"
+      class="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#2A1D14]/95 border border-[#B8924A]/45 text-[#F2E7CF] hover:bg-[#3A281C] active:scale-95 transition">
       <svg class="w-4 h-4 text-[#D6B26A]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10" />
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
       </svg>
-      <span class="font-cinzel text-xs tracking-wider uppercase">Índice</span>
+      <span class="font-cinzel text-[11px] tracking-wider uppercase">Menu</span>
     </button>
 
     <div class="flex-1 min-w-0 text-center px-1">
-      <div id="topRoman" class="font-cinzel text-[10px] tracking-[0.22em] text-[#D6B26A] uppercase">Códice de Estudos</div>
-      <div id="topTitle" class="font-garamond text-sm sm:text-base font-semibold text-[#F2E7CF] truncate">Capa do Códice</div>
+      <div id="topRoman" class="font-cinzel text-[10px] tracking-[0.22em] text-[#D6B26A] uppercase">Scriptorium</div>
+      <div id="topTitle" class="font-garamond text-sm sm:text-base font-semibold text-[#F2E7CF] truncate">obrigaçoes</div>
     </div>
 
-    <button id="btnToggleFS" type="button" aria-label="Alternar Tela Cheia" title="Ocultar Menus / Tela Cheia"
-      class="p-2.5 rounded-xl bg-[#2A1D14]/90 border border-[#B8924A]/35 text-[#D6B26A] hover:bg-[#3A281C] active:scale-95 transition">
+    <button id="btnToggleFS" type="button" aria-label="Tela Cheia"
+      class="p-2.5 rounded-xl bg-[#2A1D14]/90 border border-[#B8924A]/35 text-[#D6B26A] hover:bg-[#3A281C] active:scale-95 transition hidden">
       <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4" />
       </svg>
     </button>
+    <div id="topRightSpacer" class="w-9 h-9"></div>
   </header>
 
-  <!-- Botão flutuante para restaurar menus quando em Tela Cheia -->
   <button id="btnExitFS" type="button" aria-label="Mostrar Menus"
     class="exit-fs-btn fixed top-3 right-3 z-40 px-3 py-2 rounded-xl bg-[#1A120C]/90 border border-[#B8924A]/50 text-[#F2E7CF] font-cinzel text-[11px] tracking-wider uppercase shadow-lg flex items-center gap-1.5">
     <svg class="w-3.5 h-3.5 text-[#D6B26A]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -220,20 +212,66 @@
   </button>
 
   <!-- =====================================================================
-       PALCO PRINCIPAL DO CÓDICE (ZOOM + PAN + VIRADA DE PÁGINA)
+       BARRA LATERAL (GAVETA): NOMES EXATOS DOS TÓPICOS
   ===================================================================== -->
-  <main id="viewportStage" class="stage-perspective relative flex-1 w-full h-full flex items-center justify-center overflow-hidden px-3 py-16 sm:px-6 sm:py-20">
-    <!-- Camada transformável (Zoom e Pan) -->
+  <div id="menuOverlay" class="fixed inset-0 z-50 hidden">
+    <div id="menuBackdrop" class="drawer-backdrop absolute inset-0 opacity-0"></div>
+    <aside id="menuPanel" class="drawer-panel absolute top-0 left-0 bottom-0 w-[82%] max-w-[320px] -translate-x-full bg-[#1C130D] border-r border-[#B8924A]/40 shadow-2xl flex flex-col">
+      <div class="p-4 border-b border-[#B8924A]/25 flex items-center justify-between bg-[#241810]">
+        <div>
+          <p class="font-cinzel text-[10px] tracking-[0.22em] text-[#D6B26A] uppercase">Códice de Estudos</p>
+          <h2 class="font-cinzel-dec text-base text-[#F2E7CF] mt-0.5">Tópicos</h2>
+        </div>
+        <button id="btnCloseMenu" type="button" aria-label="Fechar Menu"
+          class="p-2 rounded-lg text-[#D6B26A] hover:bg-[#352418] transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <nav id="sidebarTopicsList" class="flex-1 overflow-y-auto custom-scroll p-3 space-y-1.5"></nav>
+    </aside>
+  </div>
+
+  <!-- =====================================================================
+       VISÃO 1: CONTEÚDO DO TÓPICO SELECIONADO
+  ===================================================================== -->
+  <section id="viewTopic" class="flex-1 w-full h-full overflow-y-auto custom-scroll pt-20 pb-24 px-4 sm:px-6">
+    <div class="max-w-xl mx-auto">
+      <div class="parchment-sheet rounded-2xl p-5 sm:p-6 border border-[#8B1E1E]/35">
+        <div class="border-b border-[#8B1E1E]/25 pb-3 mb-4 flex items-center justify-between gap-3">
+          <h1 id="topicHeading" class="font-cinzel-dec text-xl sm:text-2xl text-[#2B1D14]">obrigaçoes</h1>
+          <span class="font-cinzel text-[10px] tracking-[0.2em] text-[#8B1E1E] uppercase px-2.5 py-1 rounded-lg bg-[#8B1E1E]/10 border border-[#8B1E1E]/25">Tópico</span>
+        </div>
+
+        <div id="topicItemsList" class="space-y-3 selectable-text"></div>
+
+        <div class="mt-6 pt-4 border-t border-[#8B1E1E]/20 flex flex-wrap gap-2">
+          <button id="btnCopyTopicLink" type="button"
+            class="flex-1 min-w-[160px] py-2.5 px-4 rounded-xl bg-[#2B1D14] text-[#F2E7CF] font-cinzel text-[11px] tracking-wider uppercase hover:bg-[#3F2B1D] active:scale-95 transition">
+            Copiar Link do Tópico
+          </button>
+          <button id="btnOpenMenuFromCard" type="button"
+            class="py-2.5 px-4 rounded-xl bg-[#8B1E1E]/12 border border-[#8B1E1E]/35 text-[#8B1E1E] font-cinzel text-[11px] tracking-wider uppercase hover:bg-[#8B1E1E]/20 active:scale-95 transition">
+            Abrir Menu
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       VISÃO 2: VISUALIZADOR DO CÓDICE (PARA O TÓPICO "desenhos")
+  ===================================================================== -->
+  <main id="viewCodice" class="hidden stage-perspective relative flex-1 w-full h-full flex items-center justify-center overflow-hidden px-3 py-16 sm:px-6 sm:py-20" style="touch-action: none;">
     <div id="zoomLayer" class="relative flex items-center justify-center w-full h-full will-change-transform">
-      <!-- Container da folha atual (recebe animações de virada) -->
       <div id="pageFrame" class="relative w-full max-w-[440px] sm:max-w-[520px] aspect-[3/4] rounded-md transition-shadow">
-        <!-- O conteúdo da folha (Capa, SVG ou Imagem real) é renderizado aqui -->
         <div id="pageContent" class="w-full h-full rounded-md overflow-hidden"></div>
         <div id="shadowSweep" class="page-shadow-sweep rounded-md"></div>
       </div>
     </div>
 
-    <!-- Setas laterais discretas para desktop -->
     <button id="desktopPrev" type="button" aria-label="Página Anterior"
       class="hidden md:flex fixed left-5 top-1/2 -translate-y-1/2 z-20 w-11 h-11 items-center justify-center rounded-full bg-[#1A120C]/80 border border-[#B8924A]/40 text-[#D6B26A] hover:bg-[#2F2016] active:scale-95 transition shadow-lg">
       <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -249,12 +287,10 @@
   </main>
 
   <!-- =====================================================================
-       BARRA INFERIOR FLUTUANTE (NAVEGAÇÃO + ZOOM + NOTAS)
+       BARRA INFERIOR (SOMENTE QUANDO ESTIVER EM "desenhos")
   ===================================================================== -->
-  <footer class="hud-bar hud-bottom fixed bottom-0 left-0 right-0 z-30 border-t px-2.5 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+  <footer id="footerCodice" class="hud-bar hud-bottom hidden fixed bottom-0 left-0 right-0 z-30 border-t px-2.5 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
     <div class="max-w-xl mx-auto flex items-center justify-between gap-1.5">
-
-      <!-- Navegação Anterior / Próxima -->
       <div class="flex items-center gap-1">
         <button id="btnPrev" type="button" aria-label="Folha Anterior"
           class="p-2.5 rounded-xl bg-[#2A1D14]/90 border border-[#B8924A]/35 text-[#F2E7CF] hover:bg-[#3A281C] disabled:opacity-35 disabled:pointer-events-none active:scale-95 transition">
@@ -271,94 +307,25 @@
         </button>
       </div>
 
-      <!-- Controles de Zoom -->
       <div class="flex items-center bg-[#2A1D14]/90 border border-[#B8924A]/35 rounded-xl overflow-hidden">
-        <button id="btnZoomOut" type="button" aria-label="Diminuir Zoom"
-          class="px-2.5 py-2 text-[#F2E7CF] hover:bg-[#3A281C] active:bg-[#493323] text-sm font-bold transition">−</button>
-        <button id="btnZoomReset" type="button" title="Resetar Zoom para 100%"
-          class="px-2 py-2 font-cinzel text-[11px] text-[#D6B26A] min-w-[46px] text-center border-x border-[#B8924A]/20 hover:bg-[#3A281C] transition">100%</button>
-        <button id="btnZoomIn" type="button" aria-label="Aumentar Zoom"
-          class="px-2.5 py-2 text-[#F2E7CF] hover:bg-[#3A281C] active:bg-[#493323] text-sm font-bold transition">+</button>
+        <button id="btnZoomOut" type="button" class="px-2.5 py-2 text-[#F2E7CF] hover:bg-[#3A281C] text-sm font-bold transition">−</button>
+        <button id="btnZoomReset" type="button" class="px-2 py-2 font-cinzel text-[11px] text-[#D6B26A] min-w-[46px] text-center border-x border-[#B8924A]/20 hover:bg-[#3A281C] transition">100%</button>
+        <button id="btnZoomIn" type="button" class="px-2.5 py-2 text-[#F2E7CF] hover:bg-[#3A281C] text-sm font-bold transition">+</button>
       </div>
 
-      <!-- Botão de Notas da Folha -->
       <button id="btnOpenNotes" type="button"
         class="flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-[#8B1E1E]/90 border border-[#D6B26A]/45 text-[#F2E7CF] hover:bg-[#A12424] active:scale-95 transition shadow">
-        <svg class="w-4 h-4 text-[#F2E7CF]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-        </svg>
-        <span class="font-cinzel text-[11px] tracking-wide uppercase hidden xs:inline sm:inline">Notas</span>
+        <span class="font-cinzel text-[11px] tracking-wide uppercase">Notas</span>
       </button>
-
     </div>
   </footer>
 
   <!-- =====================================================================
-       GAVETA LATERAL: ÍNDICE / SUMÁRIO + FERRAMENTAS + TESTE DE FOTOS LOCAIS
-  ===================================================================== -->
-  <div id="indexOverlay" class="fixed inset-0 z-50 hidden">
-    <div id="indexBackdrop" class="drawer-backdrop absolute inset-0 opacity-0"></div>
-    <aside id="indexPanel" class="drawer-panel absolute top-0 left-0 bottom-0 w-[86%] max-w-[340px] -translate-x-full bg-[#1C130D] border-r border-[#B8924A]/35 shadow-2xl flex flex-col">
-      <!-- Cabeçalho do Índice -->
-      <div class="p-4 border-b border-[#B8924A]/25 flex items-center justify-between bg-[#241810]">
-        <div>
-          <p class="font-cinzel text-[10px] tracking-[0.22em] text-[#D6B26A] uppercase">Sumário do Códice</p>
-          <h2 class="font-cinzel-dec text-base text-[#F2E7CF] mt-0.5">Índice de Folhas</h2>
-        </div>
-        <button id="btnCloseIndex" type="button" aria-label="Fechar Índice"
-          class="p-2 rounded-lg text-[#D6B26A] hover:bg-[#352418] transition">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
-
-      <!-- Lista de páginas -->
-      <div id="indexList" class="flex-1 overflow-y-auto custom-scroll p-3 space-y-2"></div>
-
-      <!-- Ferramentas: Copiar Deep-Link e Testar Fotos Locais -->
-      <div class="p-4 border-t border-[#B8924A]/25 bg-[#170F0A] space-y-3">
-        <!-- Copiar Deep-link para grupo do Telegram -->
-        <div>
-          <p class="font-cinzel text-[10px] tracking-widest text-[#D6B26A] uppercase mb-1.5">Compartilhar no Grupo</p>
-          <button id="btnCopyDeepLink" type="button"
-            class="w-full py-2.5 px-3 rounded-xl bg-[#2A1D14] border border-[#B8924A]/40 text-[#F2E7CF] hover:bg-[#3A281C] active:scale-[0.98] transition flex items-center justify-center gap-2 text-sm">
-            <svg class="w-4 h-4 text-[#D6B26A]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-            </svg>
-            <span class="font-cinzel text-[11px] tracking-wider uppercase">Copiar Link da Página</span>
-          </button>
-          <p id="deepLinkPreview" class="text-[11px] text-[#B8924A]/80 mt-1 text-center font-mono truncate">?startapp=capa</p>
-        </div>
-
-        <!-- Carregador local de imagens -->
-        <div class="pt-2 border-t border-[#B8924A]/15">
-          <p class="font-cinzel text-[10px] tracking-widest text-[#D6B26A] uppercase mb-1.5">Testar suas fotos locais</p>
-          <p class="text-xs text-[#E7D6B3]/75 mb-2 leading-snug">
-            Selecione uma ou mais imagens do seu aparelho para visualizar imediatamente no códice.
-          </p>
-          <div class="grid grid-cols-2 gap-2">
-            <label class="cursor-pointer py-2 px-2.5 rounded-xl bg-[#8B1E1E]/85 border border-[#D6B26A]/40 text-[#F2E7CF] hover:bg-[#A12424] text-center font-cinzel text-[10px] tracking-wider uppercase transition">
-              Na Folha Atual
-              <input id="inputReplaceCurrent" type="file" accept="image/*" class="hidden" />
-            </label>
-            <label class="cursor-pointer py-2 px-2.5 rounded-xl bg-[#2A1D14] border border-[#B8924A]/40 text-[#F2E7CF] hover:bg-[#3A281C] text-center font-cinzel text-[10px] tracking-wider uppercase transition">
-              + Novas Folhas
-              <input id="inputAppendPages" type="file" accept="image/*" multiple class="hidden" />
-            </label>
-          </div>
-        </div>
-      </div>
-    </aside>
-  </div>
-
-  <!-- =====================================================================
-       GAVETA INFERIOR: NOTAS DA FOLHA (ESTILO PERGAMINHO)
+       GAVETA INFERIOR: NOTAS DA FOLHA DO CÓDICE
   ===================================================================== -->
   <div id="notesOverlay" class="fixed inset-0 z-50 hidden">
     <div id="notesBackdrop" class="drawer-backdrop absolute inset-0 opacity-0"></div>
     <section id="notesPanel" class="drawer-panel absolute left-0 right-0 bottom-0 max-h-[75vh] translate-y-full rounded-t-2xl parchment-sheet border-t-2 border-[#8B1E1E] flex flex-col">
-      <!-- Alça superior -->
       <div class="pt-2.5 pb-2 px-5 flex items-center justify-between border-b border-[#8B1E1E]/25">
         <div>
           <span id="notesRoman" class="font-cinzel text-[10px] tracking-[0.2em] text-[#8B1E1E] uppercase font-bold">Folha I</span>
@@ -371,31 +338,102 @@
           </svg>
         </button>
       </div>
-      <div id="notesBody" class="p-5 overflow-y-auto custom-scroll text-[#2B1D14] text-base leading-relaxed space-y-3"></div>
+      <div id="notesBody" class="p-5 overflow-y-auto custom-scroll text-[#2B1D14] text-base leading-relaxed space-y-3 selectable-text"></div>
     </section>
   </div>
 
-  <!-- =====================================================================
-       TOAST DE MENSAGENS (SUBSTITUI ALERT)
-  ===================================================================== -->
+  <!-- Toast -->
   <div id="toast" class="toast-box fixed top-16 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 -translate-y-2 px-4 py-2 rounded-xl bg-[#241810]/95 border border-[#D6B26A]/55 text-[#F2E7CF] font-garamond text-sm shadow-2xl whitespace-nowrap">
     Link copiado!
   </div>
 
-  <!-- =====================================================================
-       LÓGICA DO APLICATIVO (DADOS DAS PÁGINAS, TELEGRAM, ZOOM E PAN)
-  ===================================================================== -->
   <script>
-    /**
-     * =========================================================================
-     * CONFIGURAÇÃO DAS PÁGINAS DO CÓDICE
-     * =========================================================================
-     * As três folhas já apontam para a pasta `imagens/` com os arquivos
-     * `imagem1`, `imagem2` e `imagem3`. Se a extensão real for .png, .jpeg
-     * ou .webp em vez de .jpg, o carregador tenta automaticamente.
-     */
-    const TELEGRAM_BOT_APP_URL = 'https://t.me/SeuBot/codice'; // Substitua pelo link do seu Mini App no @BotFather
+    const TELEGRAM_BOT_APP_URL = 'https://t.me/codice_estudos_cripa_bot/codice';
 
+    /* =========================================================================
+       TÓPICOS COM OS NOMES EXATOS
+    ========================================================================= */
+    const TOPICS = [
+      {
+        slug: 'obrigacoes',
+        nome: 'obrigaçoes',
+        conteudos: [
+          { titulo: 'Espaço reservado', texto: 'Adicione aqui os deveres, combinados e regras do grupo.' }
+        ]
+      },
+      {
+        slug: 'virtudes',
+        nome: 'virtudes',
+        conteudos: [
+          { titulo: 'Espaço reservado', texto: 'Adicione aqui exames, definições e exemplos de virtudes.' }
+        ]
+      },
+      {
+        slug: 'conteudos',
+        nome: 'conteudos',
+        conteudos: [
+          { titulo: 'Espaço reservado', texto: 'Adicione aqui os textos-base, apostilas e resumos.' }
+        ]
+      },
+      {
+        slug: 'tecnicas-e-explicaoes',
+        nome: 'tecnicas e explicaoes',
+        conteudos: [
+          { titulo: 'Espaço reservado', texto: 'Adicione aqui métodos de leitura, glossário e explicações.' }
+        ]
+      },
+      {
+        slug: 'exercicios',
+        nome: 'exercicios',
+        conteudos: [
+          { titulo: 'Espaço reservado', texto: 'Adicione aqui roteiros e exercícios práticos.' }
+        ]
+      },
+      {
+        slug: 'riquezas-desprezadas',
+        nome: 'riquezas desprezadas',
+        conteudos: [
+          { titulo: 'Espaço reservado', texto: 'Adicione aqui passagens, autores e notas pouco visitadas.' }
+        ]
+      },
+      {
+        slug: 'audios',
+        nome: 'audios',
+        conteudos: [
+          { titulo: 'Espaço reservado', texto: 'Adicione aqui links ou arquivos de áudio (mp3/ogg).' }
+        ]
+      },
+      {
+        slug: 'musicas',
+        nome: 'musicas',
+        conteudos: [
+          { titulo: 'Espaço reservado', texto: 'Adicione aqui músicas e peças de estudo.' }
+        ]
+      },
+      {
+        slug: 'arte',
+        nome: 'arte',
+        conteudos: [
+          { titulo: 'Espaço reservado', texto: 'Adicione aqui obras, gravuras e referências visuais.' }
+        ]
+      },
+      {
+        slug: 'meditacoes',
+        nome: 'meditaçoes',
+        conteudos: [
+          { titulo: 'Espaço reservado', texto: 'Adicione aqui pontos de meditação e recolhimento.' }
+        ]
+      },
+      {
+        slug: 'desenhos',
+        nome: 'desenhos',
+        abrirCodice: true
+      }
+    ];
+
+    /* =========================================================================
+       FOLHAS DO CÓDICE DE DESENHOS
+    ========================================================================= */
     const PAGES = [
       {
         slug: 'capa',
@@ -403,78 +441,37 @@
         shortTitle: 'Capa do Códice',
         title: 'Códice de Estudos',
         subtitle: 'Esquemas da Ordem Geral e do Ciclo Intelectual',
-        imageUrl: '', // Mantém a capa em couro bordô (ou coloque 'imagens/capa.jpg')
+        imageUrl: '',
         type: 'cover',
-        notes: `
-          <p><strong>Bem-vindo ao Códice de Estudos.</strong> Este visualizador foi preparado para leitura nítida de diagramas filosóficos diretamente dentro de grupos do Telegram.</p>
-          <p><em>Dicas de uso:</em></p>
-          <ul class="list-disc pl-5 space-y-1">
-            <li>Deslize para a esquerda ou direita para virar as folhas.</li>
-            <li>Faça movimento de <strong>pinça</strong> (ou dê duplo toque) para ampliar detalhes em até 400%.</li>
-            <li>Abra o <strong>Índice</strong> para copiar o link direto de qualquer folha ou testar suas próprias imagens locais.</li>
-          </ul>
-        `
+        notes: `<p>Deslize para o lado para virar as folhas ou use pinça / duplo toque para ampliar.</p>`
       },
       {
         slug: 'ciclo',
         roman: 'Folha I',
         shortTitle: 'Ciclo Intelectual',
         title: 'Estrutura Geral do Ciclo Intelectual.',
-        imageUrl: 'imagens/imagem1.jpg',
-        type: 'svg-ciclo',
-        notes: `
-          <p><strong>Síntese do Diagrama:</strong> Representação circular da dinâmica do intelecto em suas operações sucessivas e reflexivas.</p>
-          <ul class="list-disc pl-5 space-y-1.5">
-            <li><strong>Núcleo Central (1, e, 3, 4i):</strong> Eixo ascendente interno que conecta a base (1) ao ponto focal (4i) e se desdobra no arco de mediação (3).</li>
-            <li><strong>Cume e Articulação (5):</strong> Nó superior com dupla abertura reflexiva ("u"), ligando o fluxo de entrada e saída do ciclo.</li>
-            <li><strong>Percurso Externo (6, 7, 8, =8, 10i):</strong> Estágios periféricos interligados por setas direcionais (2) que fecham o movimento contínuo de retorno ao princípio.</li>
-          </ul>
-        `
+        imageUrl: 'imagens/imagem1.jpeg',
+        notes: `<p>Representação circular da dinâmica do intelecto em suas operações sucessivas e reflexivas.</p>`
       },
       {
         slug: 'interioridade',
         roman: 'Folha II',
         shortTitle: 'Interioridade e Exterioridade',
         title: 'Estrutura das Relações de Interioridade e Exterioridade.',
-        imageUrl: 'imagens/imagem2.jpg',
-        type: 'svg-interioridade',
-        notes: `
-          <p><strong>Relações Espaciais e Ontológicas:</strong> Esquema geométrico que ordena a relação entre um sujeito/termo (<strong>Y</strong>), seu correlato (<strong>x</strong>), o âmbito imediato (<strong>Z</strong>) e o horizonte envolvente (<strong>W</strong>).</p>
-          <div class="p-3 rounded-lg bg-[#2B1D14]/5 border border-[#8B1E1E]/25 space-y-1 text-sm">
-            <p><strong class="text-[#8B1E1E]">1</strong> = Interior / Interioridade (<em>1 de Y</em>)</p>
-            <p><strong class="text-[#8B1E1E]">2</strong> = Exterior / Exterioridade (<em>&lt; 2 a Y</em>)</p>
-            <p><strong class="text-[#8B1E1E]">3</strong> = Canterior / Canterioridade (<em>3 a x</em>)</p>
-            <p><strong class="text-[#8B1E1E]">7</strong> = Conterior / Conterioridade (<em>7 em Z</em> e <em>7 em W</em>)</p>
-          </div>
-        `
+        imageUrl: 'imagens/imagem2.jpeg',
+        notes: `<p>Ordena a relação entre um termo (<strong>Y</strong>), seu correlato (<strong>x</strong>), o âmbito imediato (<strong>Z</strong>) e o horizonte envolvente (<strong>W</strong>).</p>`
       },
       {
         slug: 'sentidos',
         roman: 'Folha III',
         shortTitle: 'Os 7 Sentidos e 3 Estruturas',
         title: 'Os 7 Principais sentidos da Ordem Geral e as 3 estruturas Fundamentais.',
-        imageUrl: 'imagens/imagem3.jpg',
-        type: 'svg-sentidos',
-        notes: `
-          <p><strong>Os 7 Principais Sentidos da Ordem Geral:</strong> Dispostos na estrela heptagonal inscrita no círculo duplo, indicando que <em>"Nós e os Mananciais são, ao seu modo, um ou mais destes sentidos"</em>:</p>
-          <ol class="list-decimal pl-5 grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
-            <li>Interior (1º)</li>
-            <li>Exterior (2º)</li>
-            <li>Anterior (3º)</li>
-            <li>Posterior (4º)</li>
-            <li>Superior (5º)</li>
-            <li>Inferior (6º)</li>
-            <li>Conterior (7º)</li>
-          </ol>
-          <p class="pt-1"><strong>As 3 Estruturas Fundamentais (Triângulo):</strong> Sintetizam os pares polares — <em>1º Interior — Exterior</em>, <em>2º Anterior — Posterior</em> e <em>3º Superior — Inferior</em>.</p>
-        `
+        imageUrl: 'imagens/imagem3.jpeg',
+        notes: `<p>Estrela heptagonal dos 7 sentidos e triângulo das 3 estruturas fundamentais.</p>`
       }
     ];
 
-    /* =========================================================================
-       FALLBACK AUTOMÁTICO DE EXTENSÃO (.jpg -> .png -> .jpeg -> .webp)
-    ========================================================================= */
-    const FALLBACK_EXTS = ['.png', '.jpeg', '.webp', '.JPG', '.PNG', '.JPEG'];
+    const FALLBACK_EXTS = ['.jpg', '.png', '.webp', '.JPG', '.PNG', '.JPEG'];
     function handleImageError(img) {
       const original = img.getAttribute('data-original') || '';
       if (!original || original.startsWith('blob:') || original.startsWith('data:')) return;
@@ -488,314 +485,37 @@
       img.src = base + FALLBACK_EXTS[tryIdx];
     }
 
-    /* =========================================================================
-       GERADORES DE CONTEÚDO (CAPA E SVGs DE MANUSCRITO TRADICIONAL)
-    ========================================================================= */
-
-    function renderCoverHTML(page) {
-      return `
-        <div class="leather-cover w-full h-full flex flex-col items-center justify-between p-6 sm:p-8 text-center relative">
-          <!-- Moldura dupla dourada -->
-          <div class="absolute inset-3 border border-[#B8924A]/60 rounded-sm pointer-events-none"></div>
-          <div class="absolute border border-[#B8924A]/30 rounded-sm pointer-events-none" style="inset: 18px;"></div>
-
-          <!-- Ornamentos de canto -->
-          <svg class="absolute top-4 left-4 w-7 h-7 text-[#D6B26A]/70 pointer-events-none" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.3">
-            <path d="M2 14V2h12M6 10V6h4M2 2l8 8" />
-          </svg>
-          <svg class="absolute top-4 right-4 w-7 h-7 text-[#D6B26A]/70 pointer-events-none rotate-90" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.3">
-            <path d="M2 14V2h12M6 10V6h4M2 2l8 8" />
-          </svg>
-          <svg class="absolute bottom-4 left-4 w-7 h-7 text-[#D6B26A]/70 pointer-events-none -rotate-90" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.3">
-            <path d="M2 14V2h12M6 10V6h4M2 2l8 8" />
-          </svg>
-          <svg class="absolute bottom-4 right-4 w-7 h-7 text-[#D6B26A]/70 pointer-events-none rotate-180" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.3">
-            <path d="M2 14V2h12M6 10V6h4M2 2l8 8" />
-          </svg>
-
-          <!-- Emblema da Cruz Clássica -->
-          <div class="mt-4 flex flex-col items-center">
-            <svg class="w-12 h-14 text-[#D6B26A]" viewBox="0 0 48 56" fill="none">
-              <path d="M24 4v48M10 18h28" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-              <path d="M20 8l4-4 4 4M20 48l4 4 4-4M14 14l-4 4 4 4M34 14l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-              <circle cx="24" cy="18" r="4" fill="#341210" stroke="currentColor" stroke-width="1.6"/>
-            </svg>
-            <div class="w-20 h-px bg-gradient-to-r from-transparent via-[#D6B26A]/70 to-transparent mt-3"></div>
-          </div>
-
-          <!-- Título Principal -->
-          <div class="px-3 my-auto">
-            <p class="font-cinzel text-[10px] sm:text-xs tracking-[0.28em] text-[#D6B26A]/85 uppercase mb-2">Compêndio Filosófico</p>
-            <h1 class="font-cinzel-dec text-2xl sm:text-3xl text-[#F2E7CF] leading-tight drop-shadow">
-              ${page.title}
-            </h1>
-            <div class="my-4 flex items-center justify-center gap-2">
-              <span class="w-10 h-px bg-[#D6B26A]/50"></span>
-              <span class="text-[#D6B26A] text-xs">✦</span>
-              <span class="w-10 h-px bg-[#D6B26A]/50"></span>
-            </div>
-            <p class="font-garamond italic text-base sm:text-lg text-[#E7D6B3]/90 leading-snug max-w-[260px] mx-auto">
-              ${page.subtitle}
-            </p>
-          </div>
-
-          <!-- Botão Abrir Códice -->
-          <div class="mb-3 w-full flex flex-col items-center gap-3">
-            <button type="button" onclick="goToPage(1, 'next')"
-              class="px-7 py-2.5 rounded-xl bg-gradient-to-b from-[#C79F54] to-[#987231] text-[#1A120C] font-cinzel font-bold text-xs tracking-[0.18em] uppercase shadow-lg border border-[#F2E7CF]/40 hover:brightness-110 active:scale-95 transition">
-              Abrir Códice
-            </button>
-            <span class="font-cinzel text-[9px] tracking-[0.25em] text-[#D6B26A]/65 uppercase">A. M. D. G.</span>
-          </div>
-        </div>
-      `;
-    }
-
-    function svgBorderFrame() {
-      return `
-        <rect x="18" y="18" width="564" height="764" fill="none" stroke="#8B1E1E" stroke-width="1.4" opacity="0.82"/>
-        <rect x="24" y="24" width="552" height="752" fill="none" stroke="#B8924A" stroke-width="1" opacity="0.9"/>
-        <g stroke="#8B1E1E" stroke-width="1.6" stroke-linecap="round">
-          <path d="M35 30v10M30 35h10"/>
-          <path d="M565 30v10M560 35h10"/>
-          <path d="M35 760v10M30 765h10"/>
-          <path d="M565 760v10M560 765h10"/>
-        </g>
-        <g fill="none" stroke="#B8924A" stroke-width="1.1" opacity="0.85">
-          <path d="M46 35c14 0 18 8 28 8M35 46c0 14 8 18 8 28"/>
-          <path d="M554 35c-14 0-18 8-28 8M565 46c0 14-8 18-8 28"/>
-          <path d="M46 765c14 0 18-8 28-8M35 754c0-14 8-18 8-28"/>
-          <path d="M554 765c-14 0-18-8-28-8M565 754c0-14-8-18-8-28"/>
-        </g>
-      `;
-    }
-
-    function svgIlluminatedInitial(letter, x, y) {
-      return `
-        <g transform="translate(${x}, ${y})">
-          <rect x="0" y="0" width="54" height="54" rx="4" fill="#1E3A6D" stroke="#B8924A" stroke-width="2.2"/>
-          <rect x="4" y="4" width="46" height="46" rx="2" fill="none" stroke="#D6B26A" stroke-width="1" stroke-dasharray="2 2"/>
-          <path d="M6 6l8 8M48 6l-8 8M6 48l8-8M48 48l-8-8" stroke="#D6B26A" stroke-width="0.9" opacity="0.7"/>
-          <text x="27" y="40" text-anchor="middle" font-family="Cinzel Decorative, serif" font-size="36" font-weight="900" fill="#D6B26A" stroke="#8B1E1E" stroke-width="1.1">${letter}</text>
-        </g>
-      `;
-    }
-
-    function renderCicloSVG() {
-      return `
-        <div class="parchment-sheet w-full h-full">
-          <svg viewBox="0 0 600 800" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
-            ${svgBorderFrame()}
-            ${svgIlluminatedInitial('E', 66, 56)}
-            <text x="130" y="84" font-family="Cinzel, serif" font-size="23" font-weight="700" fill="#2B1D14">strutura Geral do</text>
-            <text x="130" y="114" font-family="Cinzel, serif" font-size="24" font-weight="700" fill="#2B1D14">Ciclo Intelectual.</text>
-            <path d="M180 132c45-10 75 10 120 0s75-10 120 0" fill="none" stroke="#8B1E1E" stroke-width="1.3" opacity="0.8"/>
-            <g transform="translate(300, 455)">
-              <circle cx="0" cy="0" r="158" fill="none" stroke="#2B1D14" stroke-width="3.2"/>
-              <circle cx="0" cy="-68" r="9.5" fill="#2B1D14"/>
-              <text x="-28" y="-70" font-family="EB Garamond, serif" font-size="20" font-weight="700" fill="#8B1E1E">4i</text>
-              <line x1="0" y1="-68" x2="0" y2="-158" stroke="#2B1D14" stroke-width="2.2"/>
-              <circle cx="-11" cy="-112" r="4" fill="none" stroke="#8B1E1E" stroke-width="1.5"/>
-              <line x1="0" y1="-68" x2="54" y2="-148" stroke="#2B1D14" stroke-width="1.8"/>
-              <line x1="-112" y1="-112" x2="-60" y2="-56" stroke="#2B1D14" stroke-width="1.8"/>
-              <path d="M -72 10 A 74 74 0 0 1 72 10" fill="none" stroke="#2B1D14" stroke-width="2.4"/>
-              <polygon points="-72,18 -82,0 -64,2" fill="#B8924A" stroke="#2B1D14" stroke-width="1.4"/>
-              <polygon points="72,18 64,2 82,0" fill="#B8924A" stroke="#2B1D14" stroke-width="1.4"/>
-              <text x="48" y="-50" font-family="EB Garamond, serif" font-size="24" font-weight="700" fill="#8B1E1E">3</text>
-              <circle cx="0" cy="-46" r="4.5" fill="none" stroke="#8B1E1E" stroke-width="1.6"/>
-              <line x1="0" y1="68" x2="0" y2="-28" stroke="#2B1D14" stroke-width="2.5"/>
-              <polygon points="0,-36 -7,-20 7,-20" fill="#2B1D14"/>
-              <text x="14" y="22" font-family="EB Garamond, serif" font-style="italic" font-size="24" font-weight="700" fill="#2B1D14">e</text>
-              <circle cx="-12" cy="28" r="2.6" fill="#2B1D14"/>
-              <circle cx="0" cy="108" r="42" fill="#F2E7CF" stroke="#2B1D14" stroke-width="2.4"/>
-              <path d="M -36 92 C -18 76, -4 92, 0 112 C 4 92, 18 76, 36 92" fill="none" stroke="#2B1D14" stroke-width="2"/>
-              <circle cx="0" cy="112" r="4" fill="#B8924A" stroke="#2B1D14" stroke-width="1.4"/>
-              <text x="0" y="176" text-anchor="middle" font-family="Cinzel, serif" font-size="20" font-weight="700" fill="#8B1E1E">1</text>
-              <path d="M -146 60 L -115 48 L -75 72" fill="none" stroke="#2B1D14" stroke-width="1.8"/>
-              <path d="M 146 60 L 66 52" fill="none" stroke="#2B1D14" stroke-width="1.8"/>
-              <circle cx="-62" cy="76" r="3" fill="#8B1E1E"/>
-              <circle cx="62" cy="76" r="3" fill="#8B1E1E"/>
-              <g transform="translate(0, -196)">
-                <circle cx="0" cy="0" r="26" fill="#F2E7CF" stroke="#2B1D14" stroke-width="2.2"/>
-                <path d="M -18 -8 C -10 14, 10 14, 18 -8" fill="none" stroke="#2B1D14" stroke-width="1.8"/>
-                <circle cx="0" cy="0" r="4.5" fill="#2B1D14"/>
-                <path d="M -38 14 Q 0 54 38 14" fill="none" stroke="#2B1D14" stroke-width="2"/>
-                <text x="-44" y="-12" font-family="Cinzel, serif" font-size="22" font-weight="700" fill="#8B1E1E">5</text>
-                <text x="-58" y="34" font-family="EB Garamond, serif" font-size="16" fill="#2B1D14">"u"</text>
-                <text x="36" y="34" font-family="EB Garamond, serif" font-size="16" fill="#2B1D14">"u"</text>
-              </g>
-              <g transform="translate(158, -110)">
-                <line x1="-26" y1="20" x2="-46" y2="34" stroke="#2B1D14" stroke-width="2.2"/>
-                <circle cx="0" cy="0" r="28" fill="#F2E7CF" stroke="#2B1D14" stroke-width="2.2"/>
-                <text x="12" y="-34" font-family="Cinzel, serif" font-size="22" font-weight="700" fill="#8B1E1E">6</text>
-              </g>
-              <g transform="translate(160, 118)">
-                <line x1="-24" y1="-16" x2="-48" y2="-34" stroke="#2B1D14" stroke-width="2.2"/>
-                <circle cx="0" cy="0" r="30" fill="#F2E7CF" stroke="#2B1D14" stroke-width="2.2"/>
-                <path d="M 0 -30 A 30 30 0 0 1 28 10 C 10 8, 6 -4, 0 0" fill="none" stroke="#2B1D14" stroke-width="1.8"/>
-                <circle cx="0" cy="0" r="4" fill="#B8924A" stroke="#2B1D14" stroke-width="1.4"/>
-                <text x="36" y="24" font-family="Cinzel, serif" font-size="22" font-weight="700" fill="#8B1E1E">8</text>
-              </g>
-              <g transform="translate(-14, 212)">
-                <line x1="0" y1="-30" x2="0" y2="-54" stroke="#2B1D14" stroke-width="2.2"/>
-                <circle cx="0" cy="0" r="30" fill="#F2E7CF" stroke="#2B1D14" stroke-width="2.2"/>
-                <path d="M -18 -20 C 4 -14, 4 14, -18 20" fill="none" stroke="#2B1D14" stroke-width="1.8"/>
-                <circle cx="-4" cy="0" r="4" fill="#B8924A" stroke="#2B1D14" stroke-width="1.4"/>
-                <text x="12" y="54" text-anchor="middle" font-family="Cinzel, serif" font-size="22" font-weight="700" fill="#8B1E1E">=8</text>
-              </g>
-              <g transform="translate(-206, 0)">
-                <circle cx="0" cy="0" r="30" fill="#F2E7CF" stroke="#2B1D14" stroke-width="2.2"/>
-                <line x1="0" y1="-30" x2="0" y2="30" stroke="#2B1D14" stroke-width="1.6"/>
-                <line x1="-30" y1="0" x2="30" y2="0" stroke="#2B1D14" stroke-width="1.6"/>
-                <text x="-44" y="6" text-anchor="middle" font-family="Cinzel, serif" font-size="20" font-weight="700" fill="#8B1E1E" transform="rotate(-90 -44 6)">10i</text>
-              </g>
-              <path d="M -70 -192 A 208 208 0 0 0 -192 -70" fill="none" stroke="#2B1D14" stroke-width="2"/>
-              <polygon points="-194,-62 -198,-80 -182,-74" fill="#2B1D14"/>
-              <text x="-152" y="-142" font-family="Cinzel, serif" font-size="20" font-weight="700" fill="#8B1E1E">2</text>
-              <path d="M 206 -64 A 212 212 0 0 1 204 72" fill="none" stroke="#2B1D14" stroke-width="2"/>
-              <polygon points="202,80 196,64 212,66" fill="#2B1D14"/>
-              <text x="224" y="10" font-family="Cinzel, serif" font-size="20" font-weight="700" fill="#8B1E1E">7</text>
-              <path d="M 142 162 A 208 208 0 0 1 42 212" fill="none" stroke="#2B1D14" stroke-width="2"/>
-              <polygon points="34,213 50,204 50,220" fill="#2B1D14"/>
-              <path d="M -68 204 A 210 210 0 0 1 -194 74" fill="none" stroke="#2B1D14" stroke-width="2"/>
-              <polygon points="-196,66 -184,78 -199,82" fill="#2B1D14"/>
-              <text x="-166" y="156" font-family="Cinzel, serif" font-size="20" font-weight="700" fill="#8B1E1E">2</text>
-            </g>
-            <text x="300" y="754" text-anchor="middle" font-family="Cinzel, serif" font-size="11" letter-spacing="3" fill="#8B1E1E" opacity="0.8">FOLHA I</text>
-          </svg>
-        </div>
-      `;
-    }
-
-    function renderInterioridadeSVG() {
-      return `
-        <div class="parchment-sheet w-full h-full">
-          <svg viewBox="0 0 600 800" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
-            ${svgBorderFrame()}
-            ${svgIlluminatedInitial('E', 54, 52)}
-            <text x="118" y="78" font-family="Cinzel, serif" font-size="20" font-weight="700" fill="#2B1D14">strutura das Relações de</text>
-            <text x="118" y="106" font-family="Cinzel, serif" font-size="20" font-weight="700" fill="#2B1D14">Interioridade e Exterioridade.</text>
-            <path d="M180 124c40-8 80 8 120 0s80-8 120 0" fill="none" stroke="#8B1E1E" stroke-width="1.3" opacity="0.8"/>
-            <text x="300" y="176" text-anchor="middle" font-family="Cinzel, serif" font-size="30" font-weight="700" fill="#2B1D14">W</text>
-            <polygon points="300,192 505,365 300,538 95,365" fill="none" stroke="#2B1D14" stroke-width="2.4"/>
-            <text x="300" y="248" text-anchor="middle" font-family="Cinzel, serif" font-size="34" font-weight="700" fill="#2B1D14">Z</text>
-            <line x1="126" y1="242" x2="184" y2="318" stroke="#2B1D14" stroke-width="2"/>
-            <polygon points="188,323 175,316 184,308" fill="#2B1D14"/>
-            <text x="166" y="268" font-family="EB Garamond, serif" font-size="20" font-weight="600" fill="#2B1D14" transform="rotate(52 166 268)">&lt; 2 a Y</text>
-            <text x="116" y="240" font-family="EB Garamond, serif" font-size="18" fill="#2B1D14" transform="rotate(52 116 240)">(...)</text>
-            <circle cx="144" cy="286" r="3.5" fill="#2B1D14"/>
-            <circle cx="212" cy="360" r="46" fill="#F2E7CF" stroke="#2B1D14" stroke-width="2.4"/>
-            <text x="212" y="346" text-anchor="middle" font-family="Cinzel, serif" font-size="20" font-weight="700" fill="#2B1D14">Y</text>
-            <text x="212" y="376" text-anchor="middle" font-family="EB Garamond, serif" font-size="24" font-weight="700" fill="#2B1D14">1 de Y</text>
-            <circle cx="394" cy="360" r="20" fill="#F2E7CF" stroke="#2B1D14" stroke-width="2.4"/>
-            <text x="394" y="367" text-anchor="middle" font-family="Cinzel, serif" font-size="20" font-weight="700" fill="#2B1D14">x</text>
-            <line x1="258" y1="360" x2="374" y2="360" stroke="#2B1D14" stroke-width="2.2"/>
-            <text x="316" y="348" text-anchor="middle" font-family="EB Garamond, serif" font-size="24" font-weight="600" fill="#2B1D14">3 a x</text>
-            <line x1="212" y1="406" x2="212" y2="540" stroke="#2B1D14" stroke-width="2.4"/>
-            <line x1="394" y1="380" x2="394" y2="540" stroke="#2B1D14" stroke-width="2.4"/>
-            <line x1="212" y1="432" x2="394" y2="432" stroke="#2B1D14" stroke-width="2.2"/>
-            <line x1="212" y1="540" x2="394" y2="540" stroke="#2B1D14" stroke-width="2.8"/>
-            <text x="303" y="423" text-anchor="middle" font-family="EB Garamond, serif" font-size="24" font-weight="700" fill="#2B1D14">7 em Z</text>
-            <line x1="300" y1="432" x2="300" y2="532" stroke="#2B1D14" stroke-width="2.2"/>
-            <polygon points="300,536 293,522 307,522" fill="#2B1D14"/>
-            <circle cx="313" cy="476" r="3.5" fill="#2B1D14"/>
-            <line x1="300" y1="540" x2="300" y2="624" stroke="#2B1D14" stroke-width="2.4"/>
-            <polygon points="300,632 293,616 307,616" fill="#2B1D14"/>
-            <text x="284" y="592" text-anchor="middle" font-family="EB Garamond, serif" font-size="22" font-weight="700" fill="#2B1D14" transform="rotate(-90 284 592)">7 em W</text>
-            <circle cx="314" cy="586" r="3.5" fill="#2B1D14"/>
-            <line x1="56" y1="654" x2="544" y2="654" stroke="#8B1E1E" stroke-width="1.3" opacity="0.7"/>
-            <line x1="312" y1="664" x2="312" y2="736" stroke="#8B1E1E" stroke-width="1.2" opacity="0.6"/>
-            <text x="64" y="684" font-family="EB Garamond, serif" font-size="18" fill="#2B1D14">
-              <tspan fill="#8B1E1E" font-weight="700">1</tspan> = Interior / Interioridade
-            </text>
-            <text x="64" y="708" font-family="EB Garamond, serif" font-size="18" fill="#2B1D14">
-              <tspan fill="#8B1E1E" font-weight="700">2</tspan> = Exterior / Exterioridade
-            </text>
-            <text x="64" y="732" font-family="EB Garamond, serif" font-size="18" fill="#2B1D14">
-              <tspan fill="#8B1E1E" font-weight="700">7</tspan> = Conterior / Conterioridade
-            </text>
-            <text x="326" y="684" font-family="EB Garamond, serif" font-size="18" fill="#2B1D14">
-              <tspan fill="#8B1E1E" font-weight="700">3</tspan> = Canterior / Canterioridade
-            </text>
-            <text x="300" y="762" text-anchor="middle" font-family="Cinzel, serif" font-size="11" letter-spacing="3" fill="#8B1E1E" opacity="0.8">FOLHA II</text>
-          </svg>
-        </div>
-      `;
-    }
-
-    function renderSentidosSVG() {
-      return `
-        <div class="parchment-sheet w-full h-full">
-          <svg viewBox="0 0 600 800" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
-            ${svgBorderFrame()}
-            ${svgIlluminatedInitial('O', 52, 48)}
-            <text x="114" y="74" font-family="Cinzel, serif" font-size="17.5" font-weight="700" fill="#2B1D14">s 7 Principais sentidos da Ordem Geral</text>
-            <text x="114" y="98" font-family="Cinzel, serif" font-size="17.5" font-weight="700" fill="#2B1D14">e as 3 estruturas Fundamentais.</text>
-            <g transform="translate(300, 326)">
-              <circle cx="0" cy="0" r="158" fill="none" stroke="#2B1D14" stroke-width="2.2"/>
-              <circle cx="0" cy="0" r="150" fill="none" stroke="#2B1D14" stroke-width="1.2"/>
-              <path
-                d="M 0,-149 L 146,33 M 146,33 L -117,93 M -117,93 L -117,-93 M -117,-93 L 117,-93 M 117,-93 L 117,93 M 117,93 L -146,33 M -146,33 L 0,-149"
-                stroke="#2B1D14" stroke-width="1.9" fill="none" stroke-linejoin="round"/>
-              <text x="0" y="-114" text-anchor="middle" font-family="Cinzel, serif" font-size="20" font-weight="700" fill="#8B1E1E">7º</text>
-              <text x="-96" y="-66" text-anchor="middle" font-family="Cinzel, serif" font-size="19" font-weight="700" fill="#8B1E1E">1º</text>
-              <text x="96" y="-66" text-anchor="middle" font-family="Cinzel, serif" font-size="19" font-weight="700" fill="#8B1E1E">2º</text>
-              <text x="-118" y="24" text-anchor="middle" font-family="Cinzel, serif" font-size="19" font-weight="700" fill="#8B1E1E">3º</text>
-              <text x="118" y="24" text-anchor="middle" font-family="Cinzel, serif" font-size="19" font-weight="700" fill="#8B1E1E">4º</text>
-              <text x="-82" y="76" text-anchor="middle" font-family="Cinzel, serif" font-size="19" font-weight="700" fill="#8B1E1E">5º</text>
-              <text x="82" y="76" text-anchor="middle" font-family="Cinzel, serif" font-size="19" font-weight="700" fill="#8B1E1E">6º</text>
-              <text x="0" y="-42" text-anchor="middle" font-family="EB Garamond, serif" font-size="21" font-weight="600" fill="#2B1D14">Nós e os</text>
-              <text x="0" y="-18" text-anchor="middle" font-family="EB Garamond, serif" font-size="21" font-weight="600" fill="#2B1D14">Mananciais</text>
-              <text x="0" y="6" text-anchor="middle" font-family="EB Garamond, serif" font-size="20" fill="#2B1D14">são, ao seu modo,</text>
-              <text x="0" y="30" text-anchor="middle" font-family="EB Garamond, serif" font-size="20" fill="#2B1D14">um ou mais destes</text>
-              <text x="0" y="54" text-anchor="middle" font-family="EB Garamond, serif" font-size="22" font-weight="700" fill="#2B1D14">sentidos:</text>
-              <text x="0" y="-172" text-anchor="middle" font-family="EB Garamond, serif" font-size="21" font-weight="600" fill="#2B1D14">• Conterior</text>
-              <text x="-134" y="-122" text-anchor="middle" font-family="EB Garamond, serif" font-size="20" font-weight="600" fill="#2B1D14" transform="rotate(-48 -134 -122)">• Interior</text>
-              <text x="134" y="-122" text-anchor="middle" font-family="EB Garamond, serif" font-size="20" font-weight="600" fill="#2B1D14" transform="rotate(48 134 -122)">• Exterior</text>
-              <text x="-178" y="16" text-anchor="middle" font-family="EB Garamond, serif" font-size="20" font-weight="600" fill="#2B1D14" transform="rotate(-90 -178 16)">• Anterior</text>
-              <text x="178" y="16" text-anchor="middle" font-family="EB Garamond, serif" font-size="20" font-weight="600" fill="#2B1D14" transform="rotate(90 178 16)">• Posterior</text>
-              <text x="-126" y="138" text-anchor="middle" font-family="EB Garamond, serif" font-size="20" font-weight="600" fill="#2B1D14" transform="rotate(36 -126 138)">• Superior</text>
-              <text x="126" y="138" text-anchor="middle" font-family="EB Garamond, serif" font-size="20" font-weight="600" fill="#2B1D14" transform="rotate(-36 126 138)">• Inferior</text>
-            </g>
-            <g transform="translate(300, 628)">
-              <polygon points="0,-96 126,52 -126,52" fill="none" stroke="#2B1D14" stroke-width="2.4"/>
-              <text x="0" y="-36" text-anchor="middle" font-family="EB Garamond, serif" font-size="16.5" font-weight="600" fill="#2B1D14">Nós e os</text>
-              <text x="0" y="-16" text-anchor="middle" font-family="EB Garamond, serif" font-size="16.5" font-weight="600" fill="#2B1D14">Mananciais são,</text>
-              <text x="0" y="6" text-anchor="middle" font-family="EB Garamond, serif" font-size="15.5" fill="#2B1D14">ao seu modo, uma ou mais</text>
-              <text x="0" y="30" text-anchor="middle" font-family="EB Garamond, serif" font-size="17" font-weight="700" fill="#2B1D14">destas estruturas:</text>
-              <text x="-90" y="-34" text-anchor="middle" font-family="EB Garamond, serif" font-size="19" font-weight="600" fill="#2B1D14" transform="rotate(-50 -90 -34)">• Anterior — Posterior</text>
-              <text x="-122" y="-58" text-anchor="middle" font-family="Cinzel, serif" font-size="20" font-weight="700" fill="#8B1E1E" transform="rotate(-50 -122 -58)">2º</text>
-              <text x="90" y="-34" text-anchor="middle" font-family="EB Garamond, serif" font-size="19" font-weight="600" fill="#2B1D14" transform="rotate(50 90 -34)">• Superior — Inferior</text>
-              <text x="122" y="-58" text-anchor="middle" font-family="Cinzel, serif" font-size="20" font-weight="700" fill="#8B1E1E" transform="rotate(50 122 -58)">3º</text>
-              <text x="0" y="80" text-anchor="middle" font-family="EB Garamond, serif" font-size="20" font-weight="600" fill="#2B1D14">• Interior — Exterior •</text>
-              <text x="0" y="108" text-anchor="middle" font-family="Cinzel, serif" font-size="20" font-weight="700" fill="#8B1E1E">1º</text>
-            </g>
-            <text x="300" y="766" text-anchor="middle" font-family="Cinzel, serif" font-size="11" letter-spacing="3" fill="#8B1E1E" opacity="0.8">FOLHA III</text>
-          </svg>
-        </div>
-      `;
-    }
-
-    /* =========================================================================
-       ESTADO GLOBAL DO VISUALIZADOR
-    ========================================================================= */
+    let currentView = 'topic';
+    let currentTopic = TOPICS[0];
     let currentIndex = 0;
     let isAnimating = false;
 
     let scale = 1;
-    const MIN_SCALE = 1;
-    const MAX_SCALE = 4;
-    let translateX = 0;
-    let translateY = 0;
+    const MIN_SCALE = 1, MAX_SCALE = 4;
+    let translateX = 0, translateY = 0;
 
-    const viewportStage = document.getElementById('viewportStage');
+    const menuOverlay = document.getElementById('menuOverlay');
+    const menuBackdrop = document.getElementById('menuBackdrop');
+    const menuPanel = document.getElementById('menuPanel');
+    const sidebarTopicsList = document.getElementById('sidebarTopicsList');
+
+    const viewTopic = document.getElementById('viewTopic');
+    const viewCodice = document.getElementById('viewCodice');
+    const footerCodice = document.getElementById('footerCodice');
+
+    const topRoman = document.getElementById('topRoman');
+    const topTitle = document.getElementById('topTitle');
+    const btnToggleFS = document.getElementById('btnToggleFS');
+    const topRightSpacer = document.getElementById('topRightSpacer');
+    const btnExitFS = document.getElementById('btnExitFS');
+
+    const topicHeading = document.getElementById('topicHeading');
+    const topicItemsList = document.getElementById('topicItemsList');
+
     const zoomLayer = document.getElementById('zoomLayer');
     const pageFrame = document.getElementById('pageFrame');
     const pageContent = document.getElementById('pageContent');
     const shadowSweep = document.getElementById('shadowSweep');
-
-    const topRoman = document.getElementById('topRoman');
-    const topTitle = document.getElementById('topTitle');
     const pageCounter = document.getElementById('pageCounter');
     const btnPrev = document.getElementById('btnPrev');
     const btnNext = document.getElementById('btnNext');
@@ -804,14 +524,6 @@
     const btnZoomOut = document.getElementById('btnZoomOut');
     const btnZoomReset = document.getElementById('btnZoomReset');
     const btnZoomIn = document.getElementById('btnZoomIn');
-    const btnToggleFS = document.getElementById('btnToggleFS');
-    const btnExitFS = document.getElementById('btnExitFS');
-
-    const indexOverlay = document.getElementById('indexOverlay');
-    const indexBackdrop = document.getElementById('indexBackdrop');
-    const indexPanel = document.getElementById('indexPanel');
-    const indexList = document.getElementById('indexList');
-    const deepLinkPreview = document.getElementById('deepLinkPreview');
 
     const notesOverlay = document.getElementById('notesOverlay');
     const notesBackdrop = document.getElementById('notesBackdrop');
@@ -823,9 +535,6 @@
     const toastEl = document.getElementById('toast');
     let toastTimer = null;
 
-    /* =========================================================================
-       INTEGRAÇÃO TELEGRAM MINI APP + DEEP-LINKING
-    ========================================================================= */
     function initTelegram() {
       try {
         const tg = window.Telegram && window.Telegram.WebApp;
@@ -838,30 +547,141 @@
       } catch (err) {}
     }
 
-    function resolveInitialPageIndex() {
-      let startSlug = '';
+    function getStartParam() {
       try {
         const tg = window.Telegram && window.Telegram.WebApp;
         if (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) {
-          startSlug = tg.initDataUnsafe.start_param.trim().toLowerCase();
+          return tg.initDataUnsafe.start_param.trim().toLowerCase();
         }
       } catch (e) {}
-
-      if (!startSlug) {
-        const params = new URLSearchParams(window.location.search);
-        startSlug = (params.get('startapp') || '').trim().toLowerCase();
-      }
-
-      if (startSlug) {
-        const found = PAGES.findIndex(p => p.slug.toLowerCase() === startSlug);
-        if (found !== -1) return found;
-      }
-      return 0;
+      const params = new URLSearchParams(window.location.search);
+      return (params.get('startapp') || '').trim().toLowerCase();
     }
 
-    /* =========================================================================
-       RENDERIZAÇÃO DE PÁGINAS E ANIMAÇÃO DE VIRADA
-    ========================================================================= */
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.remove('opacity-0', '-translate-y-2');
+      toastEl.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.add('opacity-0', '-translate-y-2');
+        toastEl.classList.remove('opacity-100', 'translate-y-0');
+      }, 2400);
+    }
+
+    function openMenu() {
+      renderSidebarTopics();
+      menuOverlay.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        menuBackdrop.classList.remove('opacity-0');
+        menuPanel.classList.remove('-translate-x-full');
+      });
+    }
+
+    function closeMenu() {
+      menuBackdrop.classList.add('opacity-0');
+      menuPanel.classList.add('-translate-x-full');
+      setTimeout(() => menuOverlay.classList.add('hidden'), 280);
+    }
+
+    function renderSidebarTopics() {
+      sidebarTopicsList.innerHTML = TOPICS.map(t => {
+        const active = (currentView === 'codice' && t.abrirCodice) ||
+                       (currentView === 'topic' && currentTopic && currentTopic.slug === t.slug);
+        return `
+          <button type="button" data-slug="${t.slug}"
+            class="w-full text-left px-3.5 py-2.5 rounded-xl border transition font-garamond text-base ${
+              active
+                ? 'bg-[#8B1E1E]/35 border-[#D6B26A]/65 text-[#F2E7CF] font-semibold'
+                : 'bg-[#241810]/75 border-[#B8924A]/20 text-[#E7D6B3]/90 hover:bg-[#2F2016]'
+            }">
+            ${t.nome}
+          </button>
+        `;
+      }).join('');
+
+      sidebarTopicsList.querySelectorAll('button[data-slug]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const slug = btn.getAttribute('data-slug');
+          closeMenu();
+          openTopicBySlug(slug);
+        });
+      });
+    }
+
+    function openTopicBySlug(slug) {
+      const topic = TOPICS.find(t => t.slug === slug) || TOPICS[0];
+      if (topic.abrirCodice) {
+        currentTopic = topic;
+        openCodiceView(1);
+        return;
+      }
+
+      currentView = 'topic';
+      currentTopic = topic;
+      document.body.classList.remove('fullscreen-mode');
+      viewTopic.classList.remove('hidden');
+      viewCodice.classList.add('hidden');
+      footerCodice.classList.add('hidden');
+      btnToggleFS.classList.add('hidden');
+      topRightSpacer.classList.remove('hidden');
+
+      topRoman.textContent = 'Scriptorium';
+      topTitle.textContent = topic.nome;
+      topicHeading.textContent = topic.nome;
+
+      const list = topic.conteudos || [];
+      topicItemsList.innerHTML = list.map(c => `
+        <article class="p-4 rounded-xl bg-[#2B1D14]/[0.045] border border-[#8B1E1E]/20 space-y-1.5">
+          <h3 class="font-cinzel text-sm font-bold text-[#8B1E1E]">${c.titulo}</h3>
+          <p class="font-garamond text-base leading-relaxed text-[#2B1D14]">${c.texto}</p>
+          ${c.audioUrl ? `<audio controls class="w-full mt-2"><source src="${c.audioUrl}" /></audio>` : ''}
+          ${c.link ? `<a href="${c.link}" target="_blank" class="inline-block mt-1 font-cinzel text-[11px] text-[#8B1E1E] underline">Abrir referência</a>` : ''}
+        </article>
+      `).join('');
+
+      viewTopic.scrollTop = 0;
+      renderSidebarTopics();
+    }
+
+    function openCodiceView(pageIdx = 0) {
+      currentView = 'codice';
+      viewTopic.classList.add('hidden');
+      viewCodice.classList.remove('hidden');
+      footerCodice.classList.remove('hidden');
+      btnToggleFS.classList.remove('hidden');
+      topRightSpacer.classList.add('hidden');
+      goToPage(pageIdx, 'next', true);
+      renderSidebarTopics();
+    }
+
+    function renderCoverHTML(page) {
+      return `
+        <div class="leather-cover w-full h-full flex flex-col items-center justify-between p-6 sm:p-8 text-center relative">
+          <div class="absolute inset-3 border border-[#B8924A]/60 rounded-sm pointer-events-none"></div>
+          <div class="absolute border border-[#B8924A]/30 rounded-sm pointer-events-none" style="inset: 18px;"></div>
+          <div class="mt-4 flex flex-col items-center">
+            <svg class="w-12 h-14 text-[#D6B26A]" viewBox="0 0 48 56" fill="none">
+              <path d="M24 4v48M10 18h28" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+              <circle cx="24" cy="18" r="4" fill="#341210" stroke="currentColor" stroke-width="1.6"/>
+            </svg>
+          </div>
+          <div class="px-3 my-auto">
+            <p class="font-cinzel text-[10px] tracking-[0.28em] text-[#D6B26A]/85 uppercase mb-2">Compêndio Filosófico</p>
+            <h1 class="font-cinzel-dec text-2xl sm:text-3xl text-[#F2E7CF] leading-tight">${page.title}</h1>
+            <p class="font-garamond italic text-base sm:text-lg text-[#E7D6B3]/90 mt-3 max-w-[260px] mx-auto">${page.subtitle}</p>
+          </div>
+          <div class="mb-3 flex flex-col items-center gap-3">
+            <button type="button" onclick="goToPage(1, 'next')"
+              class="px-7 py-2.5 rounded-xl bg-gradient-to-b from-[#C79F54] to-[#987231] text-[#1A120C] font-cinzel font-bold text-xs tracking-[0.18em] uppercase shadow-lg border border-[#F2E7CF]/40">
+              Abrir Folhas
+            </button>
+            <span class="font-cinzel text-[9px] tracking-[0.25em] text-[#D6B26A]/65 uppercase">A. M. D. G.</span>
+          </div>
+        </div>
+      `;
+    }
+
     function buildPageMarkup(page) {
       if (page.imageUrl) {
         return `
@@ -872,19 +692,14 @@
           </div>
         `;
       }
-      if (page.type === 'cover') return renderCoverHTML(page);
-      if (page.type === 'svg-ciclo') return renderCicloSVG();
-      if (page.type === 'svg-interioridade') return renderInterioridadeSVG();
-      if (page.type === 'svg-sentidos') return renderSentidosSVG();
       return renderCoverHTML(page);
     }
 
-    function updateHUD() {
+    function updateCodiceHUD() {
       const page = PAGES[currentIndex];
-      topRoman.textContent = page.roman;
-      topTitle.textContent = page.shortTitle || page.title;
+      topRoman.textContent = 'desenhos';
+      topTitle.textContent = page.shortTitle;
       pageCounter.textContent = page.roman;
-      deepLinkPreview.textContent = `?startapp=${page.slug}`;
 
       const atStart = currentIndex === 0;
       const atEnd = currentIndex === PAGES.length - 1;
@@ -897,29 +712,24 @@
 
       notesRoman.textContent = page.roman;
       notesTitle.textContent = page.title;
-      notesBody.innerHTML = page.notes || '<p>Sem anotações registradas para esta folha.</p>';
-
-      renderIndexList();
+      notesBody.innerHTML = page.notes || '<p>Sem notas para esta folha.</p>';
     }
 
     function goToPage(targetIndex, direction = 'next', instant = false) {
       if (isAnimating) return;
       if (targetIndex < 0 || targetIndex >= PAGES.length) return;
-      if (targetIndex === currentIndex && !instant) return;
-
       resetZoom();
 
       if (instant) {
         currentIndex = targetIndex;
         pageContent.innerHTML = buildPageMarkup(PAGES[currentIndex]);
-        updateHUD();
+        updateCodiceHUD();
         return;
       }
 
       isAnimating = true;
       const outClass = direction === 'next' ? 'anim-next-out' : 'anim-prev-out';
       const inClass = direction === 'next' ? 'anim-next-in' : 'anim-prev-in';
-
       shadowSweep.style.opacity = '1';
       pageFrame.classList.add(outClass);
 
@@ -927,7 +737,7 @@
         pageFrame.classList.remove(outClass);
         currentIndex = targetIndex;
         pageContent.innerHTML = buildPageMarkup(PAGES[currentIndex]);
-        updateHUD();
+        updateCodiceHUD();
         pageFrame.classList.add(inClass);
 
         setTimeout(() => {
@@ -938,15 +748,8 @@
       }, 220);
     }
 
-    /* =========================================================================
-       MOTOR DE ZOOM E PAN (PINÇA, ARRASTAR, RODA DO MOUSE E DUPLO TOQUE)
-    ========================================================================= */
     function clampPan() {
-      if (scale <= 1) {
-        translateX = 0;
-        translateY = 0;
-        return;
-      }
+      if (scale <= 1) { translateX = 0; translateY = 0; return; }
       const rect = pageFrame.getBoundingClientRect();
       const maxX = (rect.width * (scale - 1)) / (2 * scale) + 60;
       const maxY = (rect.height * (scale - 1)) / (2 * scale) + 60;
@@ -959,86 +762,59 @@
       zoomLayer.style.transition = smooth ? 'transform 0.22s cubic-bezier(0.22, 1, 0.36, 1)' : 'none';
       zoomLayer.style.transform = `scale(${scale}) translate3d(${translateX}px, ${translateY}px, 0)`;
       btnZoomReset.textContent = `${Math.round(scale * 100)}%`;
-      viewportStage.style.cursor = scale > 1 ? 'grab' : 'default';
     }
 
     function setZoom(newScale, smooth = true) {
       scale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, newScale));
-      if (scale === 1) {
-        translateX = 0;
-        translateY = 0;
-      }
+      if (scale === 1) { translateX = 0; translateY = 0; }
       applyTransform(smooth);
     }
 
     function resetZoom() {
-      scale = 1;
-      translateX = 0;
-      translateY = 0;
+      scale = 1; translateX = 0; translateY = 0;
       applyTransform(true);
     }
 
-    let touchMode = 'none';
-    let startX = 0, startY = 0;
-    let lastPanX = 0, lastPanY = 0;
-    let initialPinchDist = 0;
-    let initialPinchScale = 1;
-    let lastTapTime = 0;
+    let touchMode = 'none', startX = 0, startY = 0, lastPanX = 0, lastPanY = 0;
+    let initialPinchDist = 0, initialPinchScale = 1, lastTapTime = 0;
 
-    function getTouchDist(t1, t2) {
-      const dx = t1.clientX - t2.clientX;
-      const dy = t1.clientY - t2.clientY;
-      return Math.hypot(dx, dy);
-    }
-
-    viewportStage.addEventListener('touchstart', (e) => {
+    viewCodice.addEventListener('touchstart', (e) => {
       if (e.target.closest('button')) return;
-
       if (e.touches.length === 2) {
         touchMode = 'pinch';
-        initialPinchDist = getTouchDist(e.touches[0], e.touches[1]);
+        initialPinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
         initialPinchScale = scale;
         return;
       }
-
       if (e.touches.length === 1) {
         const now = Date.now();
         if (now - lastTapTime < 280) {
           setZoom(scale > 1.2 ? 1 : 2.2, true);
-          lastTapTime = 0;
-          touchMode = 'none';
+          lastTapTime = 0; touchMode = 'none';
           return;
         }
         lastTapTime = now;
-
-        startX = e.touches[0].clientX;
-        startY = e.touches[0].clientY;
-        lastPanX = translateX;
-        lastPanY = translateY;
+        startX = e.touches[0].clientX; startY = e.touches[0].clientY;
+        lastPanX = translateX; lastPanY = translateY;
         touchMode = scale > 1.02 ? 'pan' : 'swipe';
       }
     }, { passive: true });
 
-    viewportStage.addEventListener('touchmove', (e) => {
+    viewCodice.addEventListener('touchmove', (e) => {
       if (touchMode === 'pinch' && e.touches.length === 2) {
-        const dist = getTouchDist(e.touches[0], e.touches[1]);
+        const dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
         if (initialPinchDist > 0) {
           scale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, initialPinchScale * (dist / initialPinchDist)));
           applyTransform(false);
         }
-        return;
-      }
-
-      if (touchMode === 'pan' && e.touches.length === 1 && scale > 1) {
-        const dx = (e.touches[0].clientX - startX) / scale;
-        const dy = (e.touches[0].clientY - startY) / scale;
-        translateX = lastPanX + dx;
-        translateY = lastPanY + dy;
+      } else if (touchMode === 'pan' && e.touches.length === 1 && scale > 1) {
+        translateX = lastPanX + (e.touches[0].clientX - startX) / scale;
+        translateY = lastPanY + (e.touches[0].clientY - startY) / scale;
         applyTransform(false);
       }
     }, { passive: true });
 
-    viewportStage.addEventListener('touchend', (e) => {
+    viewCodice.addEventListener('touchend', (e) => {
       if (touchMode === 'swipe' && e.changedTouches.length === 1 && scale <= 1.02) {
         const dx = e.changedTouches[0].clientX - startX;
         const dy = e.changedTouches[0].clientY - startY;
@@ -1050,67 +826,10 @@
       if (e.touches.length === 0) touchMode = 'none';
     });
 
-    let isMouseDragging = false;
-    viewportStage.addEventListener('wheel', (e) => {
+    viewCodice.addEventListener('wheel', (e) => {
       e.preventDefault();
-      const delta = e.deltaY < 0 ? 0.25 : -0.25;
-      setZoom(scale + delta, false);
+      setZoom(scale + (e.deltaY < 0 ? 0.25 : -0.25), false);
     }, { passive: false });
-
-    viewportStage.addEventListener('mousedown', (e) => {
-      if (scale <= 1 || e.target.closest('button')) return;
-      isMouseDragging = true;
-      startX = e.clientX;
-      startY = e.clientY;
-      lastPanX = translateX;
-      lastPanY = translateY;
-      viewportStage.style.cursor = 'grabbing';
-    });
-
-    window.addEventListener('mousemove', (e) => {
-      if (!isMouseDragging) return;
-      translateX = lastPanX + (e.clientX - startX) / scale;
-      translateY = lastPanY + (e.clientY - startY) / scale;
-      applyTransform(false);
-    });
-
-    window.addEventListener('mouseup', () => {
-      if (!isMouseDragging) return;
-      isMouseDragging = false;
-      viewportStage.style.cursor = scale > 1 ? 'grab' : 'default';
-    });
-
-    viewportStage.addEventListener('dblclick', (e) => {
-      if (e.target.closest('button')) return;
-      setZoom(scale > 1.2 ? 1 : 2.2, true);
-    });
-
-    /* =========================================================================
-       GAVETAS (ÍNDICE E NOTAS) + TOAST + CÓPIA DE LINK
-    ========================================================================= */
-    function showToast(msg) {
-      toastEl.textContent = msg;
-      toastEl.classList.remove('opacity-0', '-translate-y-2');
-      toastEl.classList.add('opacity-100', 'translate-y-0');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toastEl.classList.add('opacity-0', '-translate-y-2');
-        toastEl.classList.remove('opacity-100', 'translate-y-0');
-      }, 2400);
-    }
-
-    function openIndex() {
-      indexOverlay.classList.remove('hidden');
-      requestAnimationFrame(() => {
-        indexBackdrop.classList.remove('opacity-0');
-        indexPanel.classList.remove('-translate-x-full');
-      });
-    }
-    function closeIndex() {
-      indexBackdrop.classList.add('opacity-0');
-      indexPanel.classList.add('-translate-x-full');
-      setTimeout(() => indexOverlay.classList.add('hidden'), 280);
-    }
 
     function openNotes() {
       notesOverlay.classList.remove('hidden');
@@ -1125,137 +844,62 @@
       setTimeout(() => notesOverlay.classList.add('hidden'), 280);
     }
 
-    function renderIndexList() {
-      indexList.innerHTML = PAGES.map((p, idx) => {
-        const active = idx === currentIndex;
-        return `
-          <button type="button" data-idx="${idx}"
-            class="index-item w-full text-left px-3.5 py-3 rounded-xl border transition flex items-center justify-between gap-3 ${
-              active
-                ? 'bg-[#8B1E1E]/35 border-[#D6B26A]/65 text-[#F2E7CF]'
-                : 'bg-[#241810]/70 border-[#B8924A]/20 text-[#E7D6B3]/85 hover:bg-[#2F2016]'
-            }">
-            <div class="min-w-0">
-              <div class="font-cinzel text-[10px] tracking-[0.2em] uppercase ${active ? 'text-[#D6B26A]' : 'text-[#B8924A]/80'}">${p.roman}</div>
-              <div class="font-garamond text-base font-semibold truncate">${p.shortTitle || p.title}</div>
-            </div>
-            ${p.imageUrl ? '<span class="text-[10px] font-cinzel px-1.5 py-0.5 rounded bg-[#D6B26A]/20 text-[#D6B26A]">IMG</span>' : ''}
-          </button>
-        `;
-      }).join('');
+    document.getElementById('btnOpenMenu').addEventListener('click', openMenu);
+    document.getElementById('btnOpenMenuFromCard').addEventListener('click', openMenu);
+    document.getElementById('btnCloseMenu').addEventListener('click', closeMenu);
+    menuBackdrop.addEventListener('click', closeMenu);
 
-      indexList.querySelectorAll('.index-item').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const idx = Number(btn.getAttribute('data-idx'));
-          const dir = idx >= currentIndex ? 'next' : 'prev';
-          closeIndex();
-          goToPage(idx, dir);
-        });
-      });
-    }
-
-    document.getElementById('btnCopyDeepLink').addEventListener('click', () => {
-      const page = PAGES[currentIndex];
-      const fullLink = `${TELEGRAM_BOT_APP_URL}?startapp=${page.slug}`;
-      const tempInput = document.createElement('textarea');
-      tempInput.value = fullLink;
-      tempInput.style.position = 'fixed';
-      tempInput.style.opacity = '0';
-      document.body.appendChild(tempInput);
-      tempInput.select();
+    document.getElementById('btnCopyTopicLink').addEventListener('click', () => {
+      if (!currentTopic) return;
+      const fullLink = `${TELEGRAM_BOT_APP_URL}?startapp=${currentTopic.slug}`;
+      const temp = document.createElement('textarea');
+      temp.value = fullLink;
+      temp.style.position = 'fixed';
+      temp.style.opacity = '0';
+      document.body.appendChild(temp);
+      temp.select();
       try {
         document.execCommand('copy');
-        showToast(`Copiado: ?startapp=${page.slug}`);
+        showToast(`Copiado: ?startapp=${currentTopic.slug}`);
       } catch (e) {
-        showToast(`Link: ?startapp=${page.slug}`);
+        showToast(`?startapp=${currentTopic.slug}`);
       }
-      document.body.removeChild(tempInput);
+      document.body.removeChild(temp);
     });
 
-    /* =========================================================================
-       TESTAR FOTOS LOCAIS (CARREGAMENTO IMEDIATO NO APARELHO)
-    ========================================================================= */
-    function toRoman(num) {
-      const romans = [['X',10],['IX',9],['V',5],['IV',4],['I',1]];
-      let n = num, out = '';
-      for (const [r, v] of romans) { while (n >= v) { out += r; n -= v; } }
-      return out || String(num);
-    }
-
-    document.getElementById('inputReplaceCurrent').addEventListener('change', (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const objectUrl = URL.createObjectURL(file);
-      PAGES[currentIndex].imageUrl = objectUrl;
-      goToPage(currentIndex, 'next', true);
-      closeIndex();
-      showToast('Imagem aplicada na folha atual!');
-      e.target.value = '';
-    });
-
-    document.getElementById('inputAppendPages').addEventListener('change', (e) => {
-      const files = Array.from(e.target.files || []);
-      if (!files.length) return;
-      const firstNewIndex = PAGES.length;
-      files.forEach((file) => {
-        const num = PAGES.length;
-        const cleanName = file.name.replace(/\.[^/.]+$/, '');
-        PAGES.push({
-          slug: `folha-${num}`,
-          roman: `Folha ${toRoman(num)}`,
-          shortTitle: cleanName,
-          title: cleanName,
-          imageUrl: URL.createObjectURL(file),
-          type: 'image',
-          notes: `<p>Imagem local carregada para visualização: <strong>${file.name}</strong>.</p>`
-        });
-      });
-      closeIndex();
-      goToPage(firstNewIndex, 'next');
-      showToast(`${files.length} folha(s) adicionada(s) ao códice!`);
-      e.target.value = '';
-    });
-
-    /* =========================================================================
-       EVENTOS DE BOTÕES E TECLADO
-    ========================================================================= */
     btnPrev.addEventListener('click', () => goToPage(currentIndex - 1, 'prev'));
     btnNext.addEventListener('click', () => goToPage(currentIndex + 1, 'next'));
     desktopPrev.addEventListener('click', () => goToPage(currentIndex - 1, 'prev'));
     desktopNext.addEventListener('click', () => goToPage(currentIndex + 1, 'next'));
-
     btnZoomOut.addEventListener('click', () => setZoom(scale - 0.35, true));
-    btnZoomReset.addEventListener('click', () => resetZoom());
+    btnZoomReset.addEventListener('click', resetZoom);
     btnZoomIn.addEventListener('click', () => setZoom(scale + 0.35, true));
 
     btnToggleFS.addEventListener('click', () => document.body.classList.toggle('fullscreen-mode'));
     btnExitFS.addEventListener('click', () => document.body.classList.remove('fullscreen-mode'));
 
-    document.getElementById('btnOpenIndex').addEventListener('click', openIndex);
-    document.getElementById('btnCloseIndex').addEventListener('click', closeIndex);
-    indexBackdrop.addEventListener('click', closeIndex);
-
     document.getElementById('btnOpenNotes').addEventListener('click', openNotes);
     document.getElementById('btnCloseNotes').addEventListener('click', closeNotes);
     notesBackdrop.addEventListener('click', closeNotes);
 
-    window.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowRight') goToPage(currentIndex + 1, 'next');
-      if (e.key === 'ArrowLeft') goToPage(currentIndex - 1, 'prev');
-      if (e.key === 'Escape') {
-        closeIndex();
-        closeNotes();
-        document.body.classList.remove('fullscreen-mode');
-      }
-    });
-
-    /* =========================================================================
-       INICIALIZAÇÃO
-    ========================================================================= */
     window.addEventListener('DOMContentLoaded', () => {
       initTelegram();
-      const initialIdx = resolveInitialPageIndex();
-      goToPage(initialIdx, 'next', true);
+      renderSidebarTopics();
+
+      const startSlug = getStartParam();
+      if (startSlug) {
+        const pageIdx = PAGES.findIndex(p => p.slug === startSlug);
+        if (pageIdx !== -1) {
+          openCodiceView(pageIdx);
+          return;
+        }
+        const foundTopic = TOPICS.find(t => t.slug === startSlug);
+        if (foundTopic) {
+          openTopicBySlug(foundTopic.slug);
+          return;
+        }
+      }
+      openTopicBySlug('obrigacoes');
     });
   </script>
 </body>
