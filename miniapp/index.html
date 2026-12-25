@@ -78,6 +78,27 @@
       overflow: hidden;
     }
 
+    .content-item-btn {
+      background:
+        linear-gradient(145deg, rgba(252, 246, 232, 0.85) 0%, rgba(235, 217, 179, 0.78) 100%);
+      border: 1px solid rgba(139, 30, 30, 0.34);
+      box-shadow:
+        0 4px 12px rgba(43, 29, 20, 0.12),
+        inset 0 0 0 1px rgba(184, 146, 74, 0.25);
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .content-item-btn:hover {
+      border-color: rgba(139, 30, 30, 0.65);
+      box-shadow:
+        0 6px 16px rgba(43, 29, 20, 0.2),
+        inset 0 0 0 1px rgba(184, 146, 74, 0.45);
+    }
+
+    .content-item-btn:active {
+      transform: scale(0.985);
+    }
+
     .leather-cover {
       background:
         radial-gradient(circle at 30% 20%, rgba(122, 42, 38, 0.35) 0%, transparent 55%),
@@ -178,7 +199,7 @@
 <body class="monastic-bg flex flex-col h-full w-full overflow-hidden">
 
   <!-- =====================================================================
-       BARRA SUPERIOR COM BOTÃO DE MENU NO CANTO ESQUERDO
+       BARRA SUPERIOR (MENU OU VOLTAR QUANDO ESTIVER DENTRO DE UM CONTEÚDO)
   ===================================================================== -->
   <header class="hud-bar hud-top fixed top-0 left-0 right-0 z-30 border-b px-3 py-2.5 flex items-center justify-between gap-2">
     <button id="btnOpenMenu" type="button" aria-label="Abrir Menu Lateral"
@@ -189,9 +210,17 @@
       <span class="font-cinzel text-[11px] tracking-wider uppercase">Menu</span>
     </button>
 
+    <button id="btnBackToList" type="button" aria-label="Voltar à Lista"
+      class="hidden flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#8B1E1E]/85 border border-[#D6B26A]/50 text-[#F2E7CF] hover:bg-[#A12424] active:scale-95 transition">
+      <svg class="w-4 h-4 text-[#F2E7CF]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+      </svg>
+      <span class="font-cinzel text-[11px] tracking-wider uppercase">Voltar</span>
+    </button>
+
     <div class="flex-1 min-w-0 text-center px-1">
       <div id="topRoman" class="font-cinzel text-[10px] tracking-[0.22em] text-[#D6B26A] uppercase">Scriptorium</div>
-      <div id="topTitle" class="font-garamond text-sm sm:text-base font-semibold text-[#F2E7CF] truncate">obrigaçoes</div>
+      <div id="topTitle" class="font-garamond text-sm sm:text-base font-semibold text-[#F2E7CF] truncate">conteudos</div>
     </div>
 
     <button id="btnToggleFS" type="button" aria-label="Tela Cheia"
@@ -235,17 +264,17 @@
   </div>
 
   <!-- =====================================================================
-       VISÃO 1: CONTEÚDO EM TEXTO DOS TÓPICOS
+       VISÃO 1: TÓPICO (LISTA DE CONTEÚDOS ESCOLHÍVEIS OU TEXTOS)
   ===================================================================== -->
   <section id="viewTopic" class="flex-1 w-full h-full overflow-y-auto custom-scroll pt-20 pb-24 px-4 sm:px-6">
     <div class="max-w-xl mx-auto">
       <div class="parchment-sheet rounded-2xl p-5 sm:p-6 border border-[#8B1E1E]/35">
         <div class="border-b border-[#8B1E1E]/25 pb-3 mb-4 flex items-center justify-between gap-3">
-          <h1 id="topicHeading" class="font-cinzel-dec text-xl sm:text-2xl text-[#2B1D14]">obrigaçoes</h1>
+          <h1 id="topicHeading" class="font-cinzel-dec text-xl sm:text-2xl text-[#2B1D14]">conteudos</h1>
           <span class="font-cinzel text-[10px] tracking-[0.2em] text-[#8B1E1E] uppercase px-2.5 py-1 rounded-lg bg-[#8B1E1E]/10 border border-[#8B1E1E]/25">Tópico</span>
         </div>
 
-        <div id="topicItemsList" class="space-y-4 selectable-text"></div>
+        <div id="topicItemsList" class="space-y-3.5 selectable-text"></div>
 
         <div class="mt-6 pt-4 border-t border-[#8B1E1E]/20 flex flex-wrap gap-2">
           <button id="btnCopyTopicLink" type="button"
@@ -262,7 +291,7 @@
   </section>
 
   <!-- =====================================================================
-       VISÃO 2: MODO LIVRO (USADO EM "conteudos" E "desenhos")
+       VISÃO 2: VISUALIZADOR CLÁSSICO DE FOLHAS (CONTEÚDO ESCOLHIDO / DESENHOS)
   ===================================================================== -->
   <main id="viewCodice" class="hidden stage-perspective relative flex-1 w-full h-full flex items-center justify-center overflow-hidden px-3 py-16 sm:px-6 sm:py-20 cursor-grab active:cursor-grabbing" style="touch-action: none;">
     <div id="zoomLayer" class="relative flex items-center justify-center w-full h-full will-change-transform">
@@ -287,7 +316,7 @@
   </main>
 
   <!-- =====================================================================
-       BARRA INFERIOR DO MODO LIVRO (VIRAR PÁGINAS, ZOOM E NOTAS)
+       BARRA INFERIOR DO VISUALIZADOR (VIRAR FOLHAS, ZOOM E NOTAS)
   ===================================================================== -->
   <footer id="footerCodice" class="hud-bar hud-bottom hidden fixed bottom-0 left-0 right-0 z-30 border-t px-2.5 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
     <div class="max-w-xl mx-auto flex items-center justify-between gap-1.5">
@@ -298,7 +327,7 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
           </svg>
         </button>
-        <span id="pageCounter" class="font-cinzel text-[11px] text-[#D6B26A] min-w-[60px] text-center">Folha I</span>
+        <span id="pageCounter" class="font-cinzel text-[11px] text-[#D6B26A] min-w-[60px] text-center">1 / 12</span>
         <button id="btnNext" type="button" aria-label="Próxima Folha"
           class="p-2.5 rounded-xl bg-[#2A1D14]/90 border border-[#B8924A]/35 text-[#F2E7CF] hover:bg-[#3A281C] disabled:opacity-35 disabled:pointer-events-none active:scale-95 transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -319,27 +348,6 @@
       </button>
     </div>
   </footer>
-
-  <!-- =====================================================================
-       MODAL DE ZOOM PARA IMAGENS EM TÓPICOS DE TEXTO
-  ===================================================================== -->
-  <div id="imgModal" class="fixed inset-0 z-[55] hidden bg-[#120B07]/95 flex flex-col">
-    <div class="hud-bar border-b px-3 py-2.5 flex items-center justify-between gap-2 z-10">
-      <div id="imgModalTitle" class="font-cinzel text-xs text-[#D6B26A] truncate flex-1">Visualizar Folha</div>
-      <div class="flex items-center bg-[#2A1D14]/90 border border-[#B8924A]/35 rounded-xl overflow-hidden">
-        <button id="btnModalZoomOut" type="button" class="px-2.5 py-1.5 text-[#F2E7CF] text-sm font-bold">−</button>
-        <button id="btnModalZoomReset" type="button" class="px-2 py-1.5 font-cinzel text-[11px] text-[#D6B26A] min-w-[44px] border-x border-[#B8924A]/20">100%</button>
-        <button id="btnModalZoomIn" type="button" class="px-2.5 py-1.5 text-[#F2E7CF] text-sm font-bold">+</button>
-      </div>
-      <button id="btnCloseImgModal" type="button" aria-label="Fechar Imagem"
-        class="px-3 py-1.5 rounded-xl bg-[#8B1E1E] border border-[#D6B26A]/45 text-[#F2E7CF] font-cinzel text-[11px] uppercase">
-        Fechar
-      </button>
-    </div>
-    <div id="imgModalStage" class="flex-1 overflow-hidden flex items-center justify-center p-2" style="touch-action: none;">
-      <img id="imgModalTarget" src="" alt="" class="max-w-full max-h-full object-contain will-change-transform select-none pointer-events-none" draggable="false" />
-    </div>
-  </div>
 
   <!-- =====================================================================
        GAVETA INFERIOR: NOTAS DA FOLHA ATUAL
@@ -363,7 +371,7 @@
       <div class="px-5 py-3 border-t border-[#8B1E1E]/20">
         <button id="btnCopyPageLink" type="button"
           class="w-full py-2.5 px-4 rounded-xl bg-[#2B1D14] text-[#F2E7CF] font-cinzel text-[11px] tracking-wider uppercase hover:bg-[#3F2B1D] active:scale-95 transition">
-          Copiar Link desta Folha
+          Copiar Link deste Conteúdo
         </button>
       </div>
     </section>
@@ -379,7 +387,8 @@
 
     /* =========================================================================
        TÓPICOS COM OS NOMES EXATOS
-       Qualquer tópico com "paginas: [ ... ]" abre automaticamente como livro!
+       - Use "itens: [ ... ]" para abrir uma lista de nomes clicáveis (ex.: conteudos)
+       - Use "paginas: [ ... ]" para abrir direto no visualizador de folhas (ex.: desenhos)
     ========================================================================= */
     const TOPICS = [
       {
@@ -399,28 +408,111 @@
       {
         slug: 'conteudos',
         nome: 'conteudos',
-        paginaInicial: 0,
-        paginas: [
+        itens: [
           {
-            slug: 'estudo-1',
-            roman: '1 / 2',
-            shortTitle: 'Estudo e Entendimento (I)',
-            title: 'Estudo e Entendimento — Parte 1',
-            imageUrl: 'imagens/imagem4.jpg',
-            notes: `
-              <p><strong>Parte 1:</strong> Definições de <em>Estudo</em> e <em>Entendimento</em>.</p>
-              <p>Deslize para a esquerda (ou clique na seta direita) para passar para a segunda folha.</p>
-            `
+            slug: 'estudo-e-entendimento',
+            titulo: 'Estudo e Entendimento',
+            paginas: [
+              {
+                slug: 'estudo-1',
+                shortTitle: 'Estudo e Entendimento',
+                title: 'Estudo e Entendimento — Parte 1',
+                imageUrl: 'imagens/imagem1.jpg',
+                notes: `<p><strong>Folha 1:</strong> Definições de <em>Estudo</em> e <em>Entendimento</em>.</p>`
+              },
+              {
+                slug: 'estudo-2',
+                shortTitle: 'Estudo e Entendimento',
+                title: 'Os Dois Modos do Estudo e os 4 Modos de Estudar',
+                imageUrl: 'imagens/imagem2.jpg',
+                notes: `<p><strong>Folha 2:</strong> Estudo ativo, estudo por presença e os 4 modos de estudar (Contemplar, Ler, Pensar, Meditar).</p>`
+              },
+              {
+                slug: 'estudo-3',
+                shortTitle: 'Estudo e Entendimento',
+                title: 'Parte Dois do Primeiro Conteúdo',
+                imageUrl: 'imagens/imagem3.jpg',
+                notes: `<p><strong>Folha 3:</strong> Abertura da segunda parte do conteúdo.</p>`
+              },
+              {
+                slug: 'estudo-4',
+                shortTitle: 'Estudo e Entendimento',
+                title: 'As 7 Estruturas Básicas do Ciclo Intelectual (1 a 3)',
+                imageUrl: 'imagens/imagem4.jpg',
+                notes: `<p><strong>Folha 4:</strong> Estruturas 1 a 3 (Receptação, Captação-adesão e Assimilação) e introdução à assimilação racional.</p>`
+              },
+              {
+                slug: 'estudo-5',
+                shortTitle: 'Estudo e Entendimento',
+                title: 'Etapas da Meditação — Etapas Iniciais (0 a 3ª)',
+                imageUrl: 'imagens/imagem5.jpg',
+                notes: `<p><strong>Folha 5:</strong> Instrução correta e 1ª, 2ª e 3ª etapas da meditação para assimilação racional da Luz.</p>`
+              },
+              {
+                slug: 'estudo-6',
+                shortTitle: 'Estudo e Entendimento',
+                title: 'Etapas da Meditação — Continuação (4ª e 5ª)',
+                imageUrl: 'imagens/imagem6.jpg',
+                notes: `<p><strong>Folha 6:</strong> 4ª e 5ª etapas — notar relações e permitir que a positividade flua conforme a inspiração.</p>`
+              },
+              {
+                slug: 'estudo-7',
+                shortTitle: 'Estudo e Entendimento',
+                title: 'O Fruto da Meditação e as Boas Ideias',
+                imageUrl: 'imagens/imagem7.jpg',
+                notes: `<p><strong>Folha 7:</strong> Familiarizar-se com a luz, acolher e anotar boas ideias, e o processo tríplice contemplativo-meditativo-expressivo.</p>`
+              },
+              {
+                slug: 'estudo-8',
+                shortTitle: 'Estudo e Entendimento',
+                title: 'As 7 Estruturas Básicas — Estruturas Finais (4 a 7)',
+                imageUrl: 'imagens/imagem8.jpg',
+                notes: `<p><strong>Folha 8:</strong> Estruturas 4 a 7 (Expressão, Comparação contemplativa, Purificação e Atualização/Iluminação).</p>`
+              },
+              {
+                slug: 'estudo-9',
+                shortTitle: 'Estudo e Entendimento',
+                title: 'Parte Três do Primeiro Conteúdo',
+                imageUrl: 'imagens/imagem9.jpg',
+                notes: `<p><strong>Folha 9:</strong> Abertura da terceira parte do conteúdo.</p>`
+              },
+              {
+                slug: 'estudo-10',
+                shortTitle: 'Estudo e Entendimento',
+                title: 'Pensamento, Meditação e Contemplação',
+                imageUrl: 'imagens/imagem10.jpg',
+                notes: `<p><strong>Folha 10:</strong> Definições de Contemplação ordinária, Pensamento, Meditação e Raciocinar.</p>`
+              },
+              {
+                slug: 'estudo-11',
+                shortTitle: 'Estudo e Entendimento',
+                title: 'Parte Quatro do Primeiro Conteúdo',
+                imageUrl: 'imagens/imagem11.jpg',
+                notes: `<p><strong>Folha 11:</strong> Abertura da quarta parte do conteúdo.</p>`
+              },
+              {
+                slug: 'estudo-12',
+                shortTitle: 'Estudo e Entendimento',
+                title: 'Da Pré-Leitura de um Livro Não Poético nem Ficcional',
+                imageUrl: 'imagens/imagem12.jpg',
+                notes: `<p><strong>Folha 12:</strong> Tutorial de pré-leitura: Estágio de preparação e Estágio da Captação.</p>`
+              }
+            ]
           },
           {
-            slug: 'estudo-2',
-            roman: '2 / 2',
-            shortTitle: 'Os Dois Modos do Estudo (II)',
-            title: 'Os Dois Modos do Estudo e os 4 Modos de Estudar',
-            imageUrl: 'imagens/imagem5.jpg',
-            notes: `
-              <p><strong>Parte 2:</strong> Estudo ativo, estudo por presença e os 4 modos de estudar (Contemplar, Ler, Pensar, Meditar).</p>
-            `
+            slug: 'ontologia-essencial',
+            titulo: 'Ontologia Essencial da Ordem Ontológica das Coisas',
+            paginas: [
+              /* Quando tiver as fotos deste conteúdo, remova o comentário e ajuste os nomes dos arquivos:
+              {
+                slug: 'ontologia-1',
+                shortTitle: 'Ontologia Essencial',
+                title: 'Ontologia Essencial — Folha 1',
+                imageUrl: 'imagens/ontologia1.jpg',
+                notes: `<p>Notas da folha 1.</p>`
+              }
+              */
+            ]
           }
         ]
       },
@@ -516,7 +608,7 @@
       }
     ];
 
-    /* Fallback automático de extensão para imagens (.jpg, .jpeg, .png, etc.) */
+    /* Fallback automático de extensão para imagens (.jpeg, .jpg, .png, etc.) */
     const FALLBACK_EXTS = ['.jpeg', '.jpg', '.png', '.webp', '.JPEG', '.JPG', '.PNG'];
     function handleImageError(img) {
       const original = img.getAttribute('data-original') || '';
@@ -533,6 +625,7 @@
 
     let currentView = 'topic';
     let currentTopic = TOPICS[0];
+    let currentSubItem = null;
     let activePages = [];
     let currentIndex = 0;
     let isAnimating = false;
@@ -541,6 +634,8 @@
     const MIN_SCALE = 1, MAX_SCALE = 4;
     let translateX = 0, translateY = 0;
 
+    const btnOpenMenu = document.getElementById('btnOpenMenu');
+    const btnBackToList = document.getElementById('btnBackToList');
     const menuOverlay = document.getElementById('menuOverlay');
     const menuBackdrop = document.getElementById('menuBackdrop');
     const menuPanel = document.getElementById('menuPanel');
@@ -578,14 +673,6 @@
     const notesRoman = document.getElementById('notesRoman');
     const notesTitle = document.getElementById('notesTitle');
     const notesBody = document.getElementById('notesBody');
-
-    const imgModal = document.getElementById('imgModal');
-    const imgModalTitle = document.getElementById('imgModalTitle');
-    const imgModalStage = document.getElementById('imgModalStage');
-    const imgModalTarget = document.getElementById('imgModalTarget');
-    const btnModalZoomOut = document.getElementById('btnModalZoomOut');
-    const btnModalZoomReset = document.getElementById('btnModalZoomReset');
-    const btnModalZoomIn = document.getElementById('btnModalZoomIn');
 
     const toastEl = document.getElementById('toast');
     let toastTimer = null;
@@ -680,14 +767,18 @@
       });
     }
 
+    /* =========================================================================
+       ABRIR TÓPICO (OU SUB-ITEM ESCOLHIDO DENTRO DO TÓPICO)
+    ========================================================================= */
     function openTopicBySlug(slug, forcePageIdx = null) {
       const topic = TOPICS.find(t => t.slug === slug) || TOPICS[0];
       currentTopic = topic;
+      currentSubItem = null;
 
       if (topic.paginas && topic.paginas.length > 0) {
         activePages = topic.paginas;
         const startIdx = forcePageIdx !== null ? forcePageIdx : (topic.paginaInicial || 0);
-        openBookView(startIdx);
+        openBookView(startIdx, false);
         return;
       }
 
@@ -698,38 +789,63 @@
       footerCodice.classList.add('hidden');
       btnToggleFS.classList.add('hidden');
       topRightSpacer.classList.remove('hidden');
+      btnOpenMenu.classList.remove('hidden');
+      btnBackToList.classList.add('hidden');
 
       topRoman.textContent = 'Scriptorium';
       topTitle.textContent = topic.nome;
       topicHeading.textContent = topic.nome;
 
-      const list = topic.conteudos || [];
-      topicItemsList.innerHTML = list.map((c, idx) => `
-        <article class="p-4 rounded-xl bg-[#2B1D14]/[0.045] border border-[#8B1E1E]/20 space-y-2.5">
-          <h3 class="font-cinzel text-sm font-bold text-[#8B1E1E]">${c.titulo}</h3>
-          ${c.imagemUrl ? `
-            <div class="space-y-2">
-              <img id="topicImg_${idx}" src="${c.imagemUrl}" data-original="${c.imagemUrl}" data-try="0"
-                onerror="handleImageError(this)" alt="${c.titulo}"
-                data-zoom-img="topicImg_${idx}" data-zoom-title="${c.titulo}"
-                class="w-full rounded-lg border border-[#8B1E1E]/35 shadow-md cursor-zoom-in" />
-              <button type="button" data-zoom-img="topicImg_${idx}" data-zoom-title="${c.titulo}"
-                class="w-full py-2 px-3 rounded-xl bg-[#8B1E1E] text-[#F2E7CF] font-cinzel text-[11px] tracking-wider uppercase hover:bg-[#A12424] active:scale-95 transition">
-                Ampliar Imagem
-              </button>
-            </div>
-          ` : ''}
-          ${c.texto ? `<p class="font-garamond text-base leading-relaxed text-[#2B1D14]">${c.texto}</p>` : ''}
-          ${c.audioUrl ? `<audio controls class="w-full mt-2"><source src="${c.audioUrl}" /></audio>` : ''}
-          ${c.link ? `<a href="${c.link}" target="_blank" class="inline-block mt-1 font-cinzel text-[11px] text-[#8B1E1E] underline">Abrir referência</a>` : ''}
-        </article>
-      `).join('');
+      let html = '';
 
-      topicItemsList.querySelectorAll('[data-zoom-img]').forEach(el => {
-        el.addEventListener('click', () => {
-          const imgEl = document.getElementById(el.getAttribute('data-zoom-img'));
-          const title = el.getAttribute('data-zoom-title') || 'Visualizar Folha';
-          if (imgEl) openImageModal(imgEl.currentSrc || imgEl.src, title);
+      if (topic.itens && topic.itens.length > 0) {
+        html += topic.itens.map((item, idx) => {
+          const qtd = item.paginas ? item.paginas.length : 0;
+          const labelFolhas = qtd === 0
+            ? 'Em preparação'
+            : (qtd === 1 ? '1 folha · tocar para abrir' : `${qtd} folhas · tocar para abrir`);
+          return `
+            <button type="button" data-subitem-idx="${idx}"
+              class="content-item-btn w-full text-left rounded-xl p-4 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-9 h-9 shrink-0 rounded-lg bg-[#8B1E1E]/12 border border-[#8B1E1E]/30 flex items-center justify-center text-[#8B1E1E] text-lg">
+                  ⚜
+                </span>
+                <div class="min-w-0">
+                  <div class="font-cinzel text-sm sm:text-base font-bold text-[#2B1D14] leading-snug">
+                    ${item.titulo}
+                  </div>
+                  <div class="font-garamond italic text-sm text-[#6B4A30] mt-0.5">
+                    ${labelFolhas}
+                  </div>
+                </div>
+              </div>
+              <svg class="w-5 h-5 shrink-0 text-[#8B1E1E]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          `;
+        }).join('');
+      }
+
+      if (topic.conteudos && topic.conteudos.length > 0) {
+        html += topic.conteudos.map(c => `
+          <article class="p-4 rounded-xl bg-[#2B1D14]/[0.045] border border-[#8B1E1E]/20 space-y-2">
+            <h3 class="font-cinzel text-sm font-bold text-[#8B1E1E]">${c.titulo}</h3>
+            ${c.texto ? `<p class="font-garamond text-base leading-relaxed text-[#2B1D14]">${c.texto}</p>` : ''}
+            ${c.audioUrl ? `<audio controls class="w-full mt-2"><source src="${c.audioUrl}" /></audio>` : ''}
+            ${c.link ? `<a href="${c.link}" target="_blank" class="inline-block mt-1 font-cinzel text-[11px] text-[#8B1E1E] underline">Abrir referência</a>` : ''}
+          </article>
+        `).join('');
+      }
+
+      topicItemsList.innerHTML = html;
+
+      topicItemsList.querySelectorAll('[data-subitem-idx]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.getAttribute('data-subitem-idx'));
+          const item = topic.itens[idx];
+          if (item) openSubItemBook(topic, item, 0);
         });
       });
 
@@ -737,97 +853,68 @@
       renderSidebarTopics();
     }
 
-    /* =========================================================================
-       MODAL DE ZOOM PARA IMAGENS EM TÓPICOS DE TEXTO
-    ========================================================================= */
-    let mScale = 1, mX = 0, mY = 0;
-    let mMode = 'none', mStartX = 0, mStartY = 0, mLastX = 0, mLastY = 0;
-    let mPinchDist = 0, mPinchScale = 1, mLastTap = 0;
-
-    function applyModalTransform(smooth = false) {
-      if (mScale <= 1) { mX = 0; mY = 0; }
-      imgModalTarget.style.transition = smooth ? 'transform 0.2s ease' : 'none';
-      imgModalTarget.style.transform = `scale(${mScale}) translate3d(${mX}px, ${mY}px, 0)`;
-      btnModalZoomReset.textContent = `${Math.round(mScale * 100)}%`;
+    function openSubItemBook(topic, item, pageIdx = 0) {
+      currentTopic = topic;
+      currentSubItem = item;
+      activePages = item.paginas || [];
+      openBookView(pageIdx, true);
     }
-
-    function setModalZoom(val, smooth = true) {
-      mScale = Math.max(1, Math.min(4.5, val));
-      if (mScale === 1) { mX = 0; mY = 0; }
-      applyModalTransform(smooth);
-    }
-
-    function openImageModal(src, title) {
-      imgModalTitle.textContent = title;
-      imgModalTarget.src = src;
-      mScale = 1; mX = 0; mY = 0;
-      applyModalTransform(false);
-      imgModal.classList.remove('hidden');
-    }
-
-    function closeImageModal() {
-      imgModal.classList.add('hidden');
-      imgModalTarget.src = '';
-    }
-
-    document.getElementById('btnCloseImgModal').addEventListener('click', closeImageModal);
-    btnModalZoomOut.addEventListener('click', () => setModalZoom(mScale - 0.4, true));
-    btnModalZoomReset.addEventListener('click', () => setModalZoom(1, true));
-    btnModalZoomIn.addEventListener('click', () => setModalZoom(mScale + 0.4, true));
-
-    imgModalStage.addEventListener('wheel', (e) => {
-      e.preventDefault();
-      setModalZoom(mScale + (e.deltaY < 0 ? 0.25 : -0.25), false);
-    }, { passive: false });
-
-    imgModalStage.addEventListener('touchstart', (e) => {
-      if (e.touches.length === 2) {
-        mMode = 'pinch';
-        mPinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
-        mPinchScale = mScale;
-        return;
-      }
-      if (e.touches.length === 1) {
-        const now = Date.now();
-        if (now - mLastTap < 280) {
-          setModalZoom(mScale > 1.2 ? 1 : 2.3, true);
-          mLastTap = 0; mMode = 'none';
-          return;
-        }
-        mLastTap = now;
-        mStartX = e.touches[0].clientX; mStartY = e.touches[0].clientY;
-        mLastX = mX; mLastY = mY;
-        mMode = mScale > 1.02 ? 'pan' : 'none';
-      }
-    }, { passive: true });
-
-    imgModalStage.addEventListener('touchmove', (e) => {
-      if (mMode === 'pinch' && e.touches.length === 2 && mPinchDist > 0) {
-        const dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
-        mScale = Math.max(1, Math.min(4.5, mPinchScale * (dist / mPinchDist)));
-        applyModalTransform(false);
-      } else if (mMode === 'pan' && e.touches.length === 1 && mScale > 1) {
-        mX = mLastX + (e.touches[0].clientX - mStartX) / mScale;
-        mY = mLastY + (e.touches[0].clientY - mStartY) / mScale;
-        applyModalTransform(false);
-      }
-    }, { passive: true });
-
-    imgModalStage.addEventListener('touchend', (e) => {
-      if (e.touches.length === 0) mMode = 'none';
-    });
 
     /* =========================================================================
-       MODO LIVRO (FUNCIONA PARA "conteudos", "desenhos" E OUTROS TÓPICOS)
+       VISUALIZADOR CLÁSSICO DE FOLHAS
     ========================================================================= */
-    function openBookView(pageIdx = 0) {
+    function renderEmptyBookHTML(title) {
+      return `
+        <div class="parchment-sheet w-full h-full flex flex-col items-center justify-center p-8 text-center">
+          <div class="absolute inset-3 border-2 border-[#8B1E1E]/45 rounded-sm pointer-events-none"></div>
+          <div class="absolute inset-5 border border-[#B8924A]/55 rounded-sm pointer-events-none"></div>
+          <span class="text-3xl text-[#8B1E1E] mb-3">⚜</span>
+          <h2 class="font-cinzel-dec text-lg sm:text-xl text-[#8B1E1E] leading-snug max-w-[280px]">
+            ${title}
+          </h2>
+          <p class="font-garamond italic text-base text-[#4A3222] mt-4 max-w-[260px]">
+            Folhas em preparação. Assim que adicionar as imagens no código, elas aparecerão aqui para virar como um livro.
+          </p>
+        </div>
+      `;
+    }
+
+    function openBookView(pageIdx = 0, showBackButton = false) {
       currentView = 'codice';
+      document.body.classList.remove('fullscreen-mode');
       viewTopic.classList.add('hidden');
       viewCodice.classList.remove('hidden');
       footerCodice.classList.remove('hidden');
       btnToggleFS.classList.remove('hidden');
       topRightSpacer.classList.add('hidden');
-      goToPage(pageIdx, 'next', true);
+
+      if (showBackButton) {
+        btnOpenMenu.classList.add('hidden');
+        btnBackToList.classList.remove('hidden');
+      } else {
+        btnOpenMenu.classList.remove('hidden');
+        btnBackToList.classList.add('hidden');
+      }
+
+      if (activePages.length === 0) {
+        resetZoom();
+        const title = currentSubItem ? currentSubItem.titulo : (currentTopic ? currentTopic.nome : 'Conteúdo');
+        pageContent.innerHTML = renderEmptyBookHTML(title);
+        topRoman.textContent = currentTopic ? currentTopic.nome : 'Scriptorium';
+        topTitle.textContent = title;
+        pageCounter.textContent = '0 / 0';
+        btnPrev.disabled = true;
+        btnNext.disabled = true;
+        desktopPrev.style.opacity = '0.25';
+        desktopPrev.style.pointerEvents = 'none';
+        desktopNext.style.opacity = '0.25';
+        desktopNext.style.pointerEvents = 'none';
+        notesRoman.textContent = 'Em preparação';
+        notesTitle.textContent = title;
+        notesBody.innerHTML = '<p>Nenhuma folha adicionada a este conteúdo ainda.</p>';
+      } else {
+        goToPage(pageIdx, 'next', true);
+      }
       renderSidebarTopics();
     }
 
@@ -876,8 +963,8 @@
       if (!page) return;
 
       topRoman.textContent = currentTopic ? currentTopic.nome : 'Scriptorium';
-      topTitle.textContent = page.shortTitle;
-      pageCounter.textContent = page.roman;
+      topTitle.textContent = currentSubItem ? currentSubItem.titulo : page.shortTitle;
+      pageCounter.textContent = page.roman || `${currentIndex + 1} / ${activePages.length}`;
 
       const atStart = currentIndex === 0;
       const atEnd = currentIndex === activePages.length - 1;
@@ -888,7 +975,7 @@
       desktopNext.style.opacity = atEnd ? '0.25' : '1';
       desktopNext.style.pointerEvents = atEnd ? 'none' : 'auto';
 
-      notesRoman.textContent = page.roman;
+      notesRoman.textContent = page.roman || `Folha ${currentIndex + 1}`;
       notesTitle.textContent = page.title;
       notesBody.innerHTML = page.notes || '<p>Sem notas para esta folha.</p>';
     }
@@ -1005,16 +1092,14 @@
       if (e.touches.length === 0) touchMode = 'none';
     });
 
-    /* Arrastar com o mouse (PC) para virar páginas ou mover no zoom */
+    /* Arrastar com o mouse (PC) */
     let mouseDown = false, mDownX = 0, mDownY = 0, mPanX = 0, mPanY = 0;
 
     viewCodice.addEventListener('mousedown', (e) => {
       if (e.button !== 0 || e.target.closest('button')) return;
       mouseDown = true;
-      mDownX = e.clientX;
-      mDownY = e.clientY;
-      mPanX = translateX;
-      mPanY = translateY;
+      mDownX = e.clientX; mDownY = e.clientY;
+      mPanX = translateX; mPanY = translateY;
     });
 
     window.addEventListener('mousemove', (e) => {
@@ -1049,11 +1134,12 @@
       setZoom(scale + (e.deltaY < 0 ? 0.25 : -0.25), false);
     }, { passive: false });
 
-    /* Setas do teclado no PC */
+    /* Setas do teclado e Esc para voltar */
     window.addEventListener('keydown', (e) => {
       if (currentView !== 'codice') return;
       if (e.key === 'ArrowRight') goToPage(currentIndex + 1, 'next');
       else if (e.key === 'ArrowLeft') goToPage(currentIndex - 1, 'prev');
+      else if (e.key === 'Escape' && currentSubItem) openTopicBySlug(currentTopic.slug);
     });
 
     function openNotes() {
@@ -1069,7 +1155,10 @@
       setTimeout(() => notesOverlay.classList.add('hidden'), 280);
     }
 
-    document.getElementById('btnOpenMenu').addEventListener('click', openMenu);
+    btnOpenMenu.addEventListener('click', openMenu);
+    btnBackToList.addEventListener('click', () => {
+      if (currentTopic) openTopicBySlug(currentTopic.slug);
+    });
     document.getElementById('btnOpenMenuFromCard').addEventListener('click', openMenu);
     document.getElementById('btnCloseMenu').addEventListener('click', closeMenu);
     menuBackdrop.addEventListener('click', closeMenu);
@@ -1080,7 +1169,8 @@
 
     document.getElementById('btnCopyPageLink').addEventListener('click', () => {
       const page = activePages[currentIndex];
-      if (page && page.slug) copySlugLink(page.slug);
+      const slugToCopy = (currentSubItem && currentSubItem.slug) || (page && page.slug);
+      if (slugToCopy) copySlugLink(slugToCopy);
     });
 
     btnPrev.addEventListener('click', () => goToPage(currentIndex - 1, 'prev'));
@@ -1105,6 +1195,19 @@
       const startSlug = getStartParam();
       if (startSlug) {
         for (const topic of TOPICS) {
+          if (topic.itens) {
+            for (const item of topic.itens) {
+              if (item.slug === startSlug) {
+                openSubItemBook(topic, item, 0);
+                return;
+              }
+              const pIdx = (item.paginas || []).findIndex(p => p.slug === startSlug);
+              if (pIdx !== -1) {
+                openSubItemBook(topic, item, pIdx);
+                return;
+              }
+            }
+          }
           if (topic.paginas) {
             const pIdx = topic.paginas.findIndex(p => p.slug === startSlug);
             if (pIdx !== -1) {
@@ -1112,11 +1215,10 @@
               return;
             }
           }
-        }
-        const foundTopic = TOPICS.find(t => t.slug === startSlug);
-        if (foundTopic) {
-          openTopicBySlug(foundTopic.slug);
-          return;
+          if (topic.slug === startSlug) {
+            openTopicBySlug(topic.slug);
+            return;
+          }
         }
       }
       openTopicBySlug('conteudos');
