@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Códice de Estudos — Scriptorium</title>
+
+  <!-- Integração oficial do Telegram Mini App -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Fontes clássicas tradicionais -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --wood-dark: #1A120C;
+      --wood-mid: #261A12;
+      --parchment-light: #F2E7CF;
+      --parchment-mid: #E7D6B3;
+      --parchment-edge: #D4BE92;
+      --ink-dark: #2B1D14;
+      --crimson: #8B1E1E;
+      --gold: #B8924A;
+      --gold-bright: #D6B26A;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--wood-dark);
+      color: var(--parchment-light);
+      font-family: 'EB Garamond', Georgia, serif;
+    }
+
+    .monastic-bg {
+      background:
+        radial-gradient(ellipse at center, rgba(56, 38, 25, 0.45) 0%, rgba(26, 18, 12, 0.94) 75%, #120B07 100%),
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 235, 205, 0.015) 0px,
+          rgba(255, 235, 205, 0.015) 2px,
+          transparent 2px,
+          transparent 14px
+        ),
+        linear-gradient(180deg, #1E140E 0%, #150E09 100%);
+    }
+
+    .font-cinzel { font-family: 'Cinzel', serif; }
+    .font-cinzel-dec { font-family: 'Cinzel Decorative', serif; }
+    .font-garamond { font-family: 'EB Garamond', serif; }
+
+    .parchment-sheet {
+      background:
+        radial-gradient(circle at 20% 15%, rgba(255, 250, 238, 0.55) 0%, transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(168, 134, 82, 0.22) 0%, transparent 50%),
+        linear-gradient(135deg, #F5ECD7 0%, #EFE1C2 48%, #E4D0A8 100%);
+      box-shadow:
+        0 22px 50px rgba(0, 0, 0, 0.72),
+        0 4px 12px rgba(0, 0, 0, 0.45),
+        inset 0 0 28px rgba(112, 78, 38, 0.28),
+        inset 3px 0 12px rgba(68, 42, 18, 0.22);
+      color: var(--ink-dark);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .content-item-btn {
+      background:
+        linear-gradient(145deg, rgba(252, 246, 232, 0.85) 0%, rgba(235, 217, 179, 0.78) 100%);
+      border: 1px solid rgba(139, 30, 30, 0.34);
+      box-shadow:
+        0 4px 12px rgba(43, 29, 20, 0.12),
+        inset 0 0 0 1px rgba(184, 146, 74, 0.25);
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .content-item-btn:hover {
+      border-color: rgba(139, 30, 30, 0.65);
+      box-shadow:
+        0 6px 16px rgba(43, 29, 20, 0.2),
+        inset 0 0 0 1px rgba(184, 146, 74, 0.45);
+    }
+
+    .content-item-btn:active {
+      transform: scale(0.985);
+    }
+
+    .leather-cover {
+      background:
+        radial-gradient(circle at 30% 20%, rgba(122, 42, 38, 0.35) 0%, transparent 55%),
+        radial-gradient(circle at 80% 80%, rgba(20, 8, 6, 0.65) 0%, transparent 60%),
+        linear-gradient(145deg, #4B1D1A 0%, #341210 48%, #220B09 100%);
+      box-shadow:
+        0 25px 55px rgba(0, 0, 0, 0.8),
+        inset 8px 0 18px rgba(0, 0, 0, 0.55),
+        inset -2px 0 6px rgba(214, 178, 106, 0.18);
+      border: 1px solid rgba(184, 146, 74, 0.35);
+    }
+
+    .stage-perspective { perspective: 1600px; }
+
+    @keyframes flipNextOut {
+      0% { transform: rotateY(0deg) translateX(0); opacity: 1; }
+      100% { transform: rotateY(-38deg) translateX(-18%); opacity: 0; }
+    }
+    @keyframes flipNextIn {
+      0% { transform: rotateY(28deg) translateX(16%); opacity: 0; }
+      100% { transform: rotateY(0deg) translateX(0); opacity: 1; }
+    }
+    @keyframes flipPrevOut {
+      0% { transform: rotateY(0deg) translateX(0); opacity: 1; }
+      100% { transform: rotateY(38deg) translateX(18%); opacity: 0; }
+    }
+    @keyframes flipPrevIn {
+      0% { transform: rotateY(-28deg) translateX(-16%); opacity: 0; }
+      100% { transform: rotateY(0deg) translateX(0); opacity: 1; }
+    }
+
+    .anim-next-out { animation: flipNextOut 0.24s ease-in forwards; transform-origin: left center; }
+    .anim-next-in  { animation: flipNextIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards; transform-origin: left center; }
+    .anim-prev-out { animation: flipPrevOut 0.24s ease-in forwards; transform-origin: right center; }
+    .anim-prev-in  { animation: flipPrevIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards; transform-origin: right center; }
+
+    .page-shadow-sweep {
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(0,0,0,0.32) 0%, transparent 18%, transparent 82%, rgba(0,0,0,0.22) 100%);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .hud-bar {
+      background: rgba(24, 16, 11, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-color: rgba(184, 146, 74, 0.28);
+      transition: transform 0.28s ease, opacity 0.28s ease;
+    }
+
+    body.fullscreen-mode .hud-top {
+      transform: translateY(-110%);
+      opacity: 0;
+      pointer-events: none;
+    }
+    body.fullscreen-mode .hud-bottom {
+      transform: translateY(110%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .exit-fs-btn {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    body.fullscreen-mode .exit-fs-btn {
+      opacity: 0.9;
+      pointer-events: auto;
+    }
+
+    .drawer-backdrop {
+      background: rgba(10, 6, 4, 0.72);
+      backdrop-filter: blur(4px);
+      transition: opacity 0.25s ease;
+    }
+    .drawer-panel {
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .custom-scroll::-webkit-scrollbar { width: 5px; }
+    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(184, 146, 74, 0.35); border-radius: 999px; }
+
+    .toast-box {
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .selectable-text {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+  </style>
+</head>
+<body class="monastic-bg flex flex-col h-full w-full overflow-hidden">
+
+  <!-- =====================================================================
+       BARRA SUPERIOR (MENU OU VOLTAR QUANDO ESTIVER DENTRO DE UM CONTEÚDO)
+  ===================================================================== -->
+  <header class="hud-bar hud-top fixed top-0 left-0 right-0 z-30 border-b px-3 py-2.5 flex items-center justify-between gap-2">
+    <button id="btnOpenMenu" type="button" aria-label="Abrir Menu Lateral"
+      class="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#2A1D14]/95 border border-[#B8924A]/45 text-[#F2E7CF] hover:bg-[#3A281C] active:scale-95 transition">
+      <svg class="w-4 h-4 text-[#D6B26A]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+      </svg>
+      <span class="font-cinzel text-[11px] tracking-wider uppercase">Menu</span>
+    </button>
+
+    <button id="btnBackToList" type="button" aria-label="Voltar à Lista"
+      class="hidden flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#8B1E1E]/85 border border-[#D6B26A]/50 text-[#F2E7CF] hover:bg-[#A12424] active:scale-95 transition">
+      <svg class="w-4 h-4 text-[#F2E7CF]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+      </svg>
+      <span class="font-cinzel text-[11px] tracking-wider uppercase">Voltar</span>
+    </button>
+
+    <div class="flex-1 min-w-0 text-center px-1">
+      <div id="topRoman" class="font-cinzel text-[10px] tracking-[0.22em] text-[#D6B26A] uppercase">Scriptorium</div>
+      <div id="topTitle" class="font-garamond text-sm sm:text-base font-semibold text-[#F2E7CF] truncate">conteudos</div>
+    </div>
+
+    <button id="btnToggleFS" type="button" aria-label="Tela Cheia"
+      class="p-2.5 rounded-xl bg-[#2A1D14]/90 border border-[#B8924A]/35 text-[#D6B26A] hover:bg-[#3A281C] active:scale-95 transition hidden">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4" />
+      </svg>
+    </button>
+    <div id="topRightSpacer" class="w-9 h-9"></div>
+  </header>
+
+  <button id="btnExitFS" type="button" aria-label="Mostrar Menus"
+    class="exit-fs-btn fixed top-3 right-3 z-40 px-3 py-2 rounded-xl bg-[#1A120C]/90 border border-[#B8924A]/50 text-[#F2E7CF] font-cinzel text-[11px] tracking-wider uppercase shadow-lg flex items-center gap-1.5">
+    <svg class="w-3.5 h-3.5 text-[#D6B26A]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M9 9H4V4M15 9h5V4M9 15H4v5M15 15h5v5" />
+    </svg>
+    Menus
+  </button>
+
+  <!-- =====================================================================
+       BARRA LATERAL (GAVETA): NOMES EXATOS DOS TÓPICOS
+  ===================================================================== -->
+  <div id="menuOverlay" class="fixed inset-0 z-50 hidden">
+    <div id="menuBackdrop" class="drawer-backdrop absolute inset-0 opacity-0"></div>
+    <aside id="menuPanel" class="drawer-panel absolute top-0 left-0 bottom-0 w-[82%] max-w-[320px] -translate-x-full bg-[#1C130D] border-r border-[#B8924A]/40 shadow-2xl flex flex-col">
+      <div class="p-4 border-b border-[#B8924A]/25 flex items-center justify-between bg-[#241810]">
+        <div>
+          <p class="font-cinzel text-[10px] tracking-[0.22em] text-[#D6B26A] uppercase">Códice de Estudos</p>
+          <h2 class="font-cinzel-dec text-base text-[#F2E7CF] mt-0.5">Tópicos</h2>
+        </div>
+        <button id="btnCloseMenu" type="button" aria-label="Fechar Menu"
+          class="p-2 rounded-lg text-[#D6B26A] hover:bg-[#352418] transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <nav id="sidebarTopicsList" class="flex-1 overflow-y-auto custom-scroll p-3 space-y-1.5"></nav>
+    </aside>
+  </div>
+
+  <!-- =====================================================================
+       VISÃO 1: TÓPICO (LISTA DE CONTEÚDOS ESCOLHÍVEIS OU TEXTOS)
+  ===================================================================== -->
+  <section id="viewTopic" class="flex-1 w-full h-full overflow-y-auto custom-scroll pt-20 pb-24 px-4 sm:px-6">
+    <div class="max-w-xl mx-auto">
+      <div class="parchment-sheet rounded-2xl p-5 sm:p-6 border border-[#8B1E1E]/35">
+        <div class="border-b border-[#8B1E1E]/25 pb-3 mb-4 flex items-center justify-between gap-3">
+          <h1 id="topicHeading" class="font-cinzel-dec text-xl sm:text-2xl text-[#2B1D14]">conteudos</h1>
+          <span class="font-cinzel text-[10px] tracking-[0.2em] text-[#8B1E1E] uppercase px-2.5 py-1 rounded-lg bg-[#8B1E1E]/10 border border-[#8B1E1E]/25">Tópico</span>
+        </div>
+
+        <div id="topicItemsList" class="space-y-3.5 selectable-text"></div>
+
+        <div class="mt-6 pt-4 border-t border-[#8B1E1E]/20 flex flex-wrap gap-2">
+          <button id="btnCopyTopicLink" type="button"
+            class="flex-1 min-w-[160px] py-2.5 px-4 rounded-xl bg-[#2B1D14] text-[#F2E7CF] font-cinzel text-[11px] tracking-wider uppercase hover:bg-[#3F2B1D] active:scale-95 transition">
+            Copiar Link do Tópico
+          </button>
+          <button id="btnOpenMenuFromCard" type="button"
+            class="py-2.5 px-4 rounded-xl bg-[#8B1E1E]/12 border border-[#8B1E1E]/35 text-[#8B1E1E] font-cinzel text-[11px] tracking-wider uppercase hover:bg-[#8B1E1E]/20 active:scale-95 transition">
+            Abrir Menu
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       VISÃO 2: VISUALIZADOR CLÁSSICO DE FOLHAS (CONTEÚDO ESCOLHIDO / DESENHOS)
+  ===================================================================== -->
+  <main id="viewCodice" class="hidden stage-perspective relative flex-1 w-full h-full flex items-center justify-center overflow-hidden px-3 py-16 sm:px-6 sm:py-20 cursor-grab active:cursor-grabbing" style="touch-action: none;">
+    <div id="zoomLayer" class="relative flex items-center justify-center w-full h-full will-change-transform">
+      <div id="pageFrame" class="relative w-full max-w-[440px] sm:max-w-[520px] aspect-[3/4] rounded-md transition-shadow">
+        <div id="pageContent" class="w-full h-full rounded-md overflow-hidden"></div>
+        <div id="shadowSweep" class="page-shadow-sweep rounded-md"></div>
+      </div>
+    </div>
+
+    <button id="desktopPrev" type="button" aria-label="Página Anterior"
+      class="hidden md:flex fixed left-5 top-1/2 -translate-y-1/2 z-20 w-11 h-11 items-center justify-center rounded-full bg-[#1A120C]/80 border border-[#B8924A]/40 text-[#D6B26A] hover:bg-[#2F2016] active:scale-95 transition shadow-lg">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+      </svg>
+    </button>
+    <button id="desktopNext" type="button" aria-label="Próxima Página"
+      class="hidden md:flex fixed right-5 top-1/2 -translate-y-1/2 z-20 w-11 h-11 items-center justify-center rounded-full bg-[#1A120C]/80 border border-[#B8924A]/40 text-[#D6B26A] hover:bg-[#2F2016] active:scale-95 transition shadow-lg">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+      </svg>
+    </button>
+  </main>
+
+  <!-- =====================================================================
+       BARRA INFERIOR DO VISUALIZADOR (VIRAR FOLHAS, ZOOM E NOTAS)
+  ===================================================================== -->
+  <footer id="footerCodice" class="hud-bar hud-bottom hidden fixed bottom-0 left-0 right-0 z-30 border-t px-2.5 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+    <div class="max-w-xl mx-auto flex items-center justify-between gap-1.5">
+      <div class="flex items-center gap-1">
+        <button id="btnPrev" type="button" aria-label="Folha Anterior"
+          class="p-2.5 rounded-xl bg-[#2A1D14]/90 border border-[#B8924A]/35 text-[#F2E7CF] hover:bg-[#3A281C] disabled:opacity-35 disabled:pointer-events-none active:scale-95 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+        </button>
+        <span id="pageCounter" class="font-cinzel text-[11px] text-[#D6B26A] min-w-[60px] text-center">1 / 12</span>
+        <button id="btnNext" type="button" aria-label="Próxima Folha"
+          class="p-2.5 rounded-xl bg-[#2A1D14]/90 border border-[#B8924A]/35 text-[#F2E7CF] hover:bg-[#3A281C] disabled:opacity-35 disabled:pointer-events-none active:scale-95 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="flex items-center bg-[#2A1D14]/90 border border-[#B8924A]/35 rounded-xl overflow-hidden">
+        <button id="btnZoomOut" type="button" class="px-2.5 py-2 text-[#F2E7CF] hover:bg-[#3A281C] text-sm font-bold transition">−</button>
+        <button id="btnZoomReset" type="button" class="px-2 py-2 font-cinzel text-[11px] text-[#D6B26A] min-w-[46px] text-center border-x border-[#B8924A]/20 hover:bg-[#3A281C] transition">100%</button>
+        <button id="btnZoomIn" type="button" class="px-2.5 py-2 text-[#F2E7CF] hover:bg-[#3A281C] text-sm font-bold transition">+</button>
+      </div>
+
+      <button id="btnOpenNotes" type="button"
+        class="flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-[#8B1E1E]/90 border border-[#D6B26A]/45 text-[#F2E7CF] hover:bg-[#A12424] active:scale-95 transition shadow">
+        <span class="font-cinzel text-[11px] tracking-wide uppercase">Notas</span>
+      </button>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       GAVETA INFERIOR: NOTAS DA FOLHA ATUAL
+  ===================================================================== -->
+  <div id="notesOverlay" class="fixed inset-0 z-50 hidden">
+    <div id="notesBackdrop" class="drawer-backdrop absolute inset-0 opacity-0"></div>
+    <section id="notesPanel" class="drawer-panel absolute left-0 right-0 bottom-0 max-h-[75vh] translate-y-full rounded-t-2xl parchment-sheet border-t-2 border-[#8B1E1E] flex flex-col">
+      <div class="pt-2.5 pb-2 px-5 flex items-center justify-between border-b border-[#8B1E1E]/25">
+        <div>
+          <span id="notesRoman" class="font-cinzel text-[10px] tracking-[0.2em] text-[#8B1E1E] uppercase font-bold">Folha I</span>
+          <h3 id="notesTitle" class="font-cinzel text-sm sm:text-base font-bold text-[#2B1D14]">Notas de Estudo</h3>
+        </div>
+        <button id="btnCloseNotes" type="button" aria-label="Fechar Notas"
+          class="p-2 rounded-lg text-[#8B1E1E] hover:bg-[#2B1D14]/10 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="notesBody" class="p-5 overflow-y-auto custom-scroll text-[#2B1D14] text-base leading-relaxed space-y-3 selectable-text"></div>
+      <div class="px-5 py-3 border-t border-[#8B1E1E]/20">
+        <button id="btnCopyPageLink" type="button"
+          class="w-full py-2.5 px-4 rounded-xl bg-[#2B1D14] text-[#F2E7CF] font-cinzel text-[11px] tracking-wider uppercase hover:bg-[#3F2B1D] active:scale-95 transition">
+          Copiar Link deste Conteúdo
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast-box fixed top-16 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 -translate-y-2 px-4 py-2 rounded-xl bg-[#241810]/95 border border-[#D6B26A]/55 text-[#F2E7CF] font-garamond text-sm shadow-2xl whitespace-nowrap">
+    Link copiado!
+  </div>
+
+  <script>
+    const TELEGRAM_BOT_APP_URL = 'https://t.me/codice_estudos_cripa_bot/codice';
+
+    /* =========================================================================
+       TÓPICOS COM OS NOMES EXATOS
+       - Use "itens: [ ... ]" para abrir uma lista de nomes clicáveis (ex.: conteudos)
+       - Use "paginas: [ ... ]" para abrir direto no visualizador de folhas (ex.: desenhos)
+    ========================================================================= */
+    const TOPICS = [
+      {
+        slug: 'obrigacoes',
+        nome: 'obrigaçoes',
+        conteudos: [
+          { titulo: 'Espaço reservado', texto: 'Adicione aqui os deveres, combinados e regras do grupo.' }
+        ]
+      },
+      {
+        slug: 'virtudes',
+        nome: 'virtudes',
+        conteudos: [
+          { titulo: 'Espaço reservado', texto: 'Adicione aqui exames, definições e exemplos de virtudes.' }
+        ]
+      },
+      {
+        slug: 'conteudos',
+        nome: 'conteudos',
+        itens: [
+          {
+            slug: 'estudo-e-entendimento',
+            titulo: 'Estudo e Entendimento',
+            paginas: [
+              {
+                slug: 'estudo-1',
+                shortTitle: 'Estudo e Entendimento',
+                title: 'Estudo e Entendimento — Parte 1',
+                imageUrl: 'imagens/imagem1.jpg',
+                notes: `<p><strong>Folha 1:</strong> Definições de <em>Estudo</em> e <em>Entendimento</em>.</p>`
+              },
+              {
+                slug: 'estudo-2',
+                shortTitle: 'Estudo e Entendimento',
+                title: 'Os Dois Modos do Estudo e os 4 Modos de Estudar',
+                imageUrl: 'imagens/imagem2.jpg',
+                notes: `<p><strong>Folha 2:</strong> Estudo ativo, estudo por presença e os 4 modos de estudar (Contemplar, Ler, Pensar, Meditar).</p>`
+              },
+              {
+                slug: 'estudo-3',
+                shortTitle: 'Estudo e Entendimento',
+                title: 'Parte Dois do Primeiro Conteúdo',
+                imageUrl: 'imagens/imagem3.jpg',
+                notes: `<p><strong>Folha 3:</strong> Abertura da segunda parte do conteúdo.</p>`
+              },
+              {
+                slug: 'estudo-4',
+                shortTitle: 'Estudo e Entendimento',
+                title: 'As 7 Estruturas Básicas do Ciclo Intelectual (1 a 3)',
+                imageUrl: 'imagens/imagem4.jpg',
+                notes: `<p><strong>Folha 4:</strong> Estruturas 1 a 3 (Receptação, Captação-adesão e Assimilação) e introdução à assimilação racional.</p>`
+              },
+              {
+                slug: 'estudo-5',
+                shortTitle: 'Estudo e Entendimento',
+                title: 'Etapas da Meditação — Etapas Iniciais (0 a 3ª)',
+                imageUrl: 'imagens/imagem5.jpg',
+                notes: `<p><strong>Folha 5:</strong> Instrução correta e 1ª, 2ª e 3ª etapas da meditação para assimilação racional da Luz.</p>`
+              },
+              {
+                slug: 'estudo-6',
+                shortTitle: 'Estudo e Entendimento',
+                title: 'Etapas da Meditação — Continuação (4ª e 5ª)',
+                imageUrl: 'imagens/imagem6.jpg',
+                notes: `<p><strong>Folha 6:</strong> 4ª e 5ª etapas — notar relações e permitir que a positividade flua conforme a inspiração.</p>`
+              },
+              {
+                slug: 'estudo-7',
+                shortTitle: 'Estudo e Entendimento',
+                title: 'O Fruto da Meditação e as Boas Ideias',
+                imageUrl: 'imagens/imagem7.jpg',
+                notes: `<p><strong>Folha 7:</strong> Familiarizar-se com a luz, acolher e anotar boas ideias, e o processo tríplice contemplativo-meditativo-expressivo.</p>`
+              },
+              {
+                slug: 'estudo-8',
+                shortTitle: 'Estudo e Entendimento',
+                title: 'As 7 Estruturas Básicas — Estruturas Finais (4 a 7)',
+                imageUrl: 'imagens/imagem8.jpg',
+                notes: `<p><strong>Folha 8:</strong> Estruturas 4 a 7 (Expressão, Comparação contemplativa, Purificação e Atualização/Iluminação).</p>`
+              },
+              {
+                slug: 'estudo-9',
+                shortTitle: 'Estudo e Entendimento',
+                title: 'Parte Três do Primeiro Conteúdo',
+                imageUrl: 'imagens/imagem9.jpg',
+                notes: `<p><strong>Folha 9:</strong> Abertura da terceira parte do conteúdo.</p>`
+              },
+              {
+                slug: 'estudo-10',
+                shortTitle: 'Estudo e Entendimento',
+                title: 'Pensamento, Meditação e Contemplação',
+                imageUrl: 'imagens/imagem10.jpg',
+                notes: `<p><strong>Folha 10:</strong> Definições de Contemplação ordinária, Pensamento, Meditação e Raciocinar.</p>`
+              },
+              {
+                slug: 'estudo-11',
+                shortTitle: 'Estudo e Entendimento',
+                title: 'Parte Quatro do Primeiro Conteúdo',
+                imageUrl: 'imagens/imagem11.jpg',
+                notes: `<p><strong>Folha 11:</strong> Abertura da quarta parte do conteúdo.</p>`
+              },
+              {
+                slug: 'estudo-12',
+                shortTitle: 'Estudo e Entendimento',
+                title: 'Da Pré-Leitura de um Livro Não Poético nem Ficcional',
+                imageUrl: 'imagens/imagem12.jpg',
+                notes: `<p><strong>Folha 12:</strong> Tutorial de pré-leitura: Estágio de preparação e Estágio da Captação.</p>`
+              }
+            ]
+          },
+          {
+            slug: 'ontologia-essencial',
+            titulo: 'Ontologia Essencial da Ordem Ontológica das Coisas',
+            paginas: [
+              /* Quando tiver as fotos deste conteúdo, remova o comentário e ajuste os nomes dos arquivos:
+              {
+                slug: 'ontologia-1',
+                shortTitle: 'Ontologia Essencial',
+                title: 'Ontologia Essencial — Folha 1',
+                imageUrl: 'imagens/ontologia1.jpg',
+                notes: `<p>Notas da folha 1.</p>`
+              }
+              */
+            ]
+          }
+        ]
+      },
+      {
+        slug: 'tecnicas-e-explicaoes',
+        nome: 'tecnicas e explicaoes',
+        conteudos: [
+          { titulo: 'Espaço reservado', texto: 'Adicione aqui métodos de leitura, glossário e explicações.' }
+        ]
+      },
+      {
+        slug: 'exercicios',
+        nome: 'exercicios',
+        conteudos: [
+          { titulo: 'Espaço reservado', texto: 'Adicione aqui roteiros e exercícios práticos.' }
+        ]
+      },
+      {
+        slug: 'riquezas-desprezadas',
+        nome: 'riquezas desprezadas',
+        conteudos: [
+          { titulo: 'Espaço reservado', texto: 'Adicione aqui passagens, autores e notas pouco visitadas.' }
+        ]
+      },
+      {
+        slug: 'audios',
+        nome: 'audios',
+        conteudos: [
+          { titulo: 'Espaço reservado', texto: 'Adicione aqui links ou arquivos de áudio (mp3/ogg).' }
+        ]
+      },
+      {
+        slug: 'musicas',
+        nome: 'musicas',
+        conteudos: [
+          { titulo: 'Espaço reservado', texto: 'Adicione aqui músicas e peças de estudo.' }
+        ]
+      },
+      {
+        slug: 'arte',
+        nome: 'arte',
+        conteudos: [
+          { titulo: 'Espaço reservado', texto: 'Adicione aqui obras, gravuras e referências visuais.' }
+        ]
+      },
+      {
+        slug: 'meditacoes',
+        nome: 'meditaçoes',
+        conteudos: [
+          { titulo: 'Espaço reservado', texto: 'Adicione aqui pontos de meditação e recolhimento.' }
+        ]
+      },
+      {
+        slug: 'desenhos',
+        nome: 'desenhos',
+        paginaInicial: 1,
+        paginas: [
+          {
+            slug: 'capa',
+            roman: 'Capa',
+            shortTitle: 'Capa do Códice',
+            title: 'Códice de Estudos',
+            subtitle: 'Esquemas da Ordem Geral e do Ciclo Intelectual',
+            imageUrl: '',
+            type: 'cover',
+            notes: `<p>Deslize para o lado para virar as folhas ou use pinça / duplo toque para ampliar.</p>`
+          },
+          {
+            slug: 'ciclo',
+            roman: 'Folha I',
+            shortTitle: 'Ciclo Intelectual',
+            title: 'Estrutura Geral do Ciclo Intelectual.',
+            imageUrl: 'imagens/imagem1.jpeg',
+            notes: `<p>Representação circular da dinâmica do intelecto em suas operações sucessivas e reflexivas.</p>`
+          },
+          {
+            slug: 'interioridade',
+            roman: 'Folha II',
+            shortTitle: 'Interioridade e Exterioridade',
+            title: 'Estrutura das Relações de Interioridade e Exterioridade.',
+            imageUrl: 'imagens/imagem2.jpeg',
+            notes: `<p>Ordena a relação entre um termo (<strong>Y</strong>), seu correlato (<strong>x</strong>), o âmbito imediato (<strong>Z</strong>) e o horizonte envolvente (<strong>W</strong>).</p>`
+          },
+          {
+            slug: 'sentidos',
+            roman: 'Folha III',
+            shortTitle: 'Os 7 Sentidos e 3 Estruturas',
+            title: 'Os 7 Principais sentidos da Ordem Geral e as 3 estruturas Fundamentais.',
+            imageUrl: 'imagens/imagem3.jpeg',
+            notes: `<p>Estrela heptagonal dos 7 sentidos e triângulo das 3 estruturas fundamentais.</p>`
+          }
+        ]
+      }
+    ];
+
+    /* Fallback automático de extensão para imagens (.jpeg, .jpg, .png, etc.) */
+    const FALLBACK_EXTS = ['.jpeg', '.jpg', '.png', '.webp', '.JPEG', '.JPG', '.PNG'];
+    function handleImageError(img) {
+      const original = img.getAttribute('data-original') || '';
+      if (!original || original.startsWith('blob:') || original.startsWith('data:')) return;
+      const tryIdx = Number(img.getAttribute('data-try') || '0');
+      if (tryIdx >= FALLBACK_EXTS.length) {
+        img.onerror = null;
+        return;
+      }
+      const base = original.replace(/\.[^/.]+$/, '');
+      img.setAttribute('data-try', String(tryIdx + 1));
+      img.src = base + FALLBACK_EXTS[tryIdx];
+    }
+
+    let currentView = 'topic';
+    let currentTopic = TOPICS[0];
+    let currentSubItem = null;
+    let activePages = [];
+    let currentIndex = 0;
+    let isAnimating = false;
+
+    let scale = 1;
+    const MIN_SCALE = 1, MAX_SCALE = 4;
+    let translateX = 0, translateY = 0;
+
+    const btnOpenMenu = document.getElementById('btnOpenMenu');
+    const btnBackToList = document.getElementById('btnBackToList');
+    const menuOverlay = document.getElementById('menuOverlay');
+    const menuBackdrop = document.getElementById('menuBackdrop');
+    const menuPanel = document.getElementById('menuPanel');
+    const sidebarTopicsList = document.getElementById('sidebarTopicsList');
+
+    const viewTopic = document.getElementById('viewTopic');
+    const viewCodice = document.getElementById('viewCodice');
+    const footerCodice = document.getElementById('footerCodice');
+
+    const topRoman = document.getElementById('topRoman');
+    const topTitle = document.getElementById('topTitle');
+    const btnToggleFS = document.getElementById('btnToggleFS');
+    const topRightSpacer = document.getElementById('topRightSpacer');
+    const btnExitFS = document.getElementById('btnExitFS');
+
+    const topicHeading = document.getElementById('topicHeading');
+    const topicItemsList = document.getElementById('topicItemsList');
+
+    const zoomLayer = document.getElementById('zoomLayer');
+    const pageFrame = document.getElementById('pageFrame');
+    const pageContent = document.getElementById('pageContent');
+    const shadowSweep = document.getElementById('shadowSweep');
+    const pageCounter = document.getElementById('pageCounter');
+    const btnPrev = document.getElementById('btnPrev');
+    const btnNext = document.getElementById('btnNext');
+    const desktopPrev = document.getElementById('desktopPrev');
+    const desktopNext = document.getElementById('desktopNext');
+    const btnZoomOut = document.getElementById('btnZoomOut');
+    const btnZoomReset = document.getElementById('btnZoomReset');
+    const btnZoomIn = document.getElementById('btnZoomIn');
+
+    const notesOverlay = document.getElementById('notesOverlay');
+    const notesBackdrop = document.getElementById('notesBackdrop');
+    const notesPanel = document.getElementById('notesPanel');
+    const notesRoman = document.getElementById('notesRoman');
+    const notesTitle = document.getElementById('notesTitle');
+    const notesBody = document.getElementById('notesBody');
+
+    const toastEl = document.getElementById('toast');
+    let toastTimer = null;
+
+    function initTelegram() {
+      try {
+        const tg = window.Telegram && window.Telegram.WebApp;
+        if (tg) {
+          tg.ready();
+          tg.expand();
+          if (typeof tg.setHeaderColor === 'function') tg.setHeaderColor('#1A120C');
+          if (typeof tg.setBackgroundColor === 'function') tg.setBackgroundColor('#1A120C');
+        }
+      } catch (err) {}
+    }
+
+    function getStartParam() {
+      try {
+        const tg = window.Telegram && window.Telegram.WebApp;
+        if (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) {
+          return tg.initDataUnsafe.start_param.trim().toLowerCase();
+        }
+      } catch (e) {}
+      const params = new URLSearchParams(window.location.search);
+      return (params.get('startapp') || '').trim().toLowerCase();
+    }
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.remove('opacity-0', '-translate-y-2');
+      toastEl.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.add('opacity-0', '-translate-y-2');
+        toastEl.classList.remove('opacity-100', 'translate-y-0');
+      }, 2400);
+    }
+
+    function copySlugLink(slug) {
+      const fullLink = `${TELEGRAM_BOT_APP_URL}?startapp=${slug}`;
+      const temp = document.createElement('textarea');
+      temp.value = fullLink;
+      temp.style.position = 'fixed';
+      temp.style.opacity = '0';
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+        showToast(`Copiado: ?startapp=${slug}`);
+      } catch (e) {
+        showToast(`?startapp=${slug}`);
+      }
+      document.body.removeChild(temp);
+    }
+
+    function openMenu() {
+      renderSidebarTopics();
+      menuOverlay.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        menuBackdrop.classList.remove('opacity-0');
+        menuPanel.classList.remove('-translate-x-full');
+      });
+    }
+
+    function closeMenu() {
+      menuBackdrop.classList.add('opacity-0');
+      menuPanel.classList.add('-translate-x-full');
+      setTimeout(() => menuOverlay.classList.add('hidden'), 280);
+    }
+
+    function renderSidebarTopics() {
+      sidebarTopicsList.innerHTML = TOPICS.map(t => {
+        const active = currentTopic && currentTopic.slug === t.slug;
+        return `
+          <button type="button" data-slug="${t.slug}"
+            class="w-full text-left px-3.5 py-2.5 rounded-xl border transition font-garamond text-base ${
+              active
+                ? 'bg-[#8B1E1E]/35 border-[#D6B26A]/65 text-[#F2E7CF] font-semibold'
+                : 'bg-[#241810]/75 border-[#B8924A]/20 text-[#E7D6B3]/90 hover:bg-[#2F2016]'
+            }">
+            ${t.nome}
+          </button>
+        `;
+      }).join('');
+
+      sidebarTopicsList.querySelectorAll('button[data-slug]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const slug = btn.getAttribute('data-slug');
+          closeMenu();
+          openTopicBySlug(slug);
+        });
+      });
+    }
+
+    /* =========================================================================
+       ABRIR TÓPICO (OU SUB-ITEM ESCOLHIDO DENTRO DO TÓPICO)
+    ========================================================================= */
+    function openTopicBySlug(slug, forcePageIdx = null) {
+      const topic = TOPICS.find(t => t.slug === slug) || TOPICS[0];
+      currentTopic = topic;
+      currentSubItem = null;
+
+      if (topic.paginas && topic.paginas.length > 0) {
+        activePages = topic.paginas;
+        const startIdx = forcePageIdx !== null ? forcePageIdx : (topic.paginaInicial || 0);
+        openBookView(startIdx, false);
+        return;
+      }
+
+      currentView = 'topic';
+      document.body.classList.remove('fullscreen-mode');
+      viewTopic.classList.remove('hidden');
+      viewCodice.classList.add('hidden');
+      footerCodice.classList.add('hidden');
+      btnToggleFS.classList.add('hidden');
+      topRightSpacer.classList.remove('hidden');
+      btnOpenMenu.classList.remove('hidden');
+      btnBackToList.classList.add('hidden');
+
+      topRoman.textContent = 'Scriptorium';
+      topTitle.textContent = topic.nome;
+      topicHeading.textContent = topic.nome;
+
+      let html = '';
+
+      if (topic.itens && topic.itens.length > 0) {
+        html += topic.itens.map((item, idx) => {
+          const qtd = item.paginas ? item.paginas.length : 0;
+          const labelFolhas = qtd === 0
+            ? 'Em preparação'
+            : (qtd === 1 ? '1 folha · tocar para abrir' : `${qtd} folhas · tocar para abrir`);
+          return `
+            <button type="button" data-subitem-idx="${idx}"
+              class="content-item-btn w-full text-left rounded-xl p-4 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-9 h-9 shrink-0 rounded-lg bg-[#8B1E1E]/12 border border-[#8B1E1E]/30 flex items-center justify-center text-[#8B1E1E] text-lg">
+                  ⚜
+                </span>
+                <div class="min-w-0">
+                  <div class="font-cinzel text-sm sm:text-base font-bold text-[#2B1D14] leading-snug">
+                    ${item.titulo}
+                  </div>
+                  <div class="font-garamond italic text-sm text-[#6B4A30] mt-0.5">
+                    ${labelFolhas}
+                  </div>
+                </div>
+              </div>
+              <svg class="w-5 h-5 shrink-0 text-[#8B1E1E]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          `;
+        }).join('');
+      }
+
+      if (topic.conteudos && topic.conteudos.length > 0) {
+        html += topic.conteudos.map(c => `
+          <article class="p-4 rounded-xl bg-[#2B1D14]/[0.045] border border-[#8B1E1E]/20 space-y-2">
+            <h3 class="font-cinzel text-sm font-bold text-[#8B1E1E]">${c.titulo}</h3>
+            ${c.texto ? `<p class="font-garamond text-base leading-relaxed text-[#2B1D14]">${c.texto}</p>` : ''}
+            ${c.audioUrl ? `<audio controls class="w-full mt-2"><source src="${c.audioUrl}" /></audio>` : ''}
+            ${c.link ? `<a href="${c.link}" target="_blank" class="inline-block mt-1 font-cinzel text-[11px] text-[#8B1E1E] underline">Abrir referência</a>` : ''}
+          </article>
+        `).join('');
+      }
+
+      topicItemsList.innerHTML = html;
+
+      topicItemsList.querySelectorAll('[data-subitem-idx]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.getAttribute('data-subitem-idx'));
+          const item = topic.itens[idx];
+          if (item) openSubItemBook(topic, item, 0);
+        });
+      });
+
+      viewTopic.scrollTop = 0;
+      renderSidebarTopics();
+    }
+
+    function openSubItemBook(topic, item, pageIdx = 0) {
+      currentTopic = topic;
+      currentSubItem = item;
+      activePages = item.paginas || [];
+      openBookView(pageIdx, true);
+    }
+
+    /* =========================================================================
+       VISUALIZADOR CLÁSSICO DE FOLHAS
+    ========================================================================= */
+    function renderEmptyBookHTML(title) {
+      return `
+        <div class="parchment-sheet w-full h-full flex flex-col items-center justify-center p-8 text-center">
+          <div class="absolute inset-3 border-2 border-[#8B1E1E]/45 rounded-sm pointer-events-none"></div>
+          <div class="absolute inset-5 border border-[#B8924A]/55 rounded-sm pointer-events-none"></div>
+          <span class="text-3xl text-[#8B1E1E] mb-3">⚜</span>
+          <h2 class="font-cinzel-dec text-lg sm:text-xl text-[#8B1E1E] leading-snug max-w-[280px]">
+            ${title}
+          </h2>
+          <p class="font-garamond italic text-base text-[#4A3222] mt-4 max-w-[260px]">
+            Folhas em preparação. Assim que adicionar as imagens no código, elas aparecerão aqui para virar como um livro.
+          </p>
+        </div>
+      `;
+    }
+
+    function openBookView(pageIdx = 0, showBackButton = false) {
+      currentView = 'codice';
+      document.body.classList.remove('fullscreen-mode');
+      viewTopic.classList.add('hidden');
+      viewCodice.classList.remove('hidden');
+      footerCodice.classList.remove('hidden');
+      btnToggleFS.classList.remove('hidden');
+      topRightSpacer.classList.add('hidden');
+
+      if (showBackButton) {
+        btnOpenMenu.classList.add('hidden');
+        btnBackToList.classList.remove('hidden');
+      } else {
+        btnOpenMenu.classList.remove('hidden');
+        btnBackToList.classList.add('hidden');
+      }
+
+      if (activePages.length === 0) {
+        resetZoom();
+        const title = currentSubItem ? currentSubItem.titulo : (currentTopic ? currentTopic.nome : 'Conteúdo');
+        pageContent.innerHTML = renderEmptyBookHTML(title);
+        topRoman.textContent = currentTopic ? currentTopic.nome : 'Scriptorium';
+        topTitle.textContent = title;
+        pageCounter.textContent = '0 / 0';
+        btnPrev.disabled = true;
+        btnNext.disabled = true;
+        desktopPrev.style.opacity = '0.25';
+        desktopPrev.style.pointerEvents = 'none';
+        desktopNext.style.opacity = '0.25';
+        desktopNext.style.pointerEvents = 'none';
+        notesRoman.textContent = 'Em preparação';
+        notesTitle.textContent = title;
+        notesBody.innerHTML = '<p>Nenhuma folha adicionada a este conteúdo ainda.</p>';
+      } else {
+        goToPage(pageIdx, 'next', true);
+      }
+      renderSidebarTopics();
+    }
+
+    function renderCoverHTML(page) {
+      return `
+        <div class="leather-cover w-full h-full flex flex-col items-center justify-between p-6 sm:p-8 text-center relative">
+          <div class="absolute inset-3 border border-[#B8924A]/60 rounded-sm pointer-events-none"></div>
+          <div class="absolute border border-[#B8924A]/30 rounded-sm pointer-events-none" style="inset: 18px;"></div>
+          <div class="mt-4 flex flex-col items-center">
+            <svg class="w-12 h-14 text-[#D6B26A]" viewBox="0 0 48 56" fill="none">
+              <path d="M24 4v48M10 18h28" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+              <circle cx="24" cy="18" r="4" fill="#341210" stroke="currentColor" stroke-width="1.6"/>
+            </svg>
+          </div>
+          <div class="px-3 my-auto">
+            <p class="font-cinzel text-[10px] tracking-[0.28em] text-[#D6B26A]/85 uppercase mb-2">Compêndio Filosófico</p>
+            <h1 class="font-cinzel-dec text-2xl sm:text-3xl text-[#F2E7CF] leading-tight">${page.title}</h1>
+            <p class="font-garamond italic text-base sm:text-lg text-[#E7D6B3]/90 mt-3 max-w-[260px] mx-auto">${page.subtitle || ''}</p>
+          </div>
+          <div class="mb-3 flex flex-col items-center gap-3">
+            <button type="button" onclick="goToPage(1, 'next')"
+              class="px-7 py-2.5 rounded-xl bg-gradient-to-b from-[#C79F54] to-[#987231] text-[#1A120C] font-cinzel font-bold text-xs tracking-[0.18em] uppercase shadow-lg border border-[#F2E7CF]/40">
+              Abrir Folhas
+            </button>
+            <span class="font-cinzel text-[9px] tracking-[0.25em] text-[#D6B26A]/65 uppercase">A. M. D. G.</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildPageMarkup(page) {
+      if (page.imageUrl) {
+        return `
+          <div class="parchment-sheet w-full h-full flex items-center justify-center">
+            <img src="${page.imageUrl}" data-original="${page.imageUrl}" data-try="0"
+              onerror="handleImageError(this)" alt="${page.title}"
+              class="w-full h-full object-contain select-none pointer-events-none" draggable="false" />
+          </div>
+        `;
+      }
+      return renderCoverHTML(page);
+    }
+
+    function updateCodiceHUD() {
+      const page = activePages[currentIndex];
+      if (!page) return;
+
+      topRoman.textContent = currentTopic ? currentTopic.nome : 'Scriptorium';
+      topTitle.textContent = currentSubItem ? currentSubItem.titulo : page.shortTitle;
+      pageCounter.textContent = page.roman || `${currentIndex + 1} / ${activePages.length}`;
+
+      const atStart = currentIndex === 0;
+      const atEnd = currentIndex === activePages.length - 1;
+      btnPrev.disabled = atStart;
+      btnNext.disabled = atEnd;
+      desktopPrev.style.opacity = atStart ? '0.25' : '1';
+      desktopPrev.style.pointerEvents = atStart ? 'none' : 'auto';
+      desktopNext.style.opacity = atEnd ? '0.25' : '1';
+      desktopNext.style.pointerEvents = atEnd ? 'none' : 'auto';
+
+      notesRoman.textContent = page.roman || `Folha ${currentIndex + 1}`;
+      notesTitle.textContent = page.title;
+      notesBody.innerHTML = page.notes || '<p>Sem notas para esta folha.</p>';
+    }
+
+    function goToPage(targetIndex, direction = 'next', instant = false) {
+      if (isAnimating) return;
+      if (targetIndex < 0 || targetIndex >= activePages.length) return;
+      resetZoom();
+
+      if (instant) {
+        currentIndex = targetIndex;
+        pageContent.innerHTML = buildPageMarkup(activePages[currentIndex]);
+        updateCodiceHUD();
+        return;
+      }
+
+      isAnimating = true;
+      const outClass = direction === 'next' ? 'anim-next-out' : 'anim-prev-out';
+      const inClass = direction === 'next' ? 'anim-next-in' : 'anim-prev-in';
+      shadowSweep.style.opacity = '1';
+      pageFrame.classList.add(outClass);
+
+      setTimeout(() => {
+        pageFrame.classList.remove(outClass);
+        currentIndex = targetIndex;
+        pageContent.innerHTML = buildPageMarkup(activePages[currentIndex]);
+        updateCodiceHUD();
+        pageFrame.classList.add(inClass);
+
+        setTimeout(() => {
+          pageFrame.classList.remove(inClass);
+          shadowSweep.style.opacity = '0';
+          isAnimating = false;
+        }, 320);
+      }, 220);
+    }
+
+    function clampPan() {
+      if (scale <= 1) { translateX = 0; translateY = 0; return; }
+      const rect = pageFrame.getBoundingClientRect();
+      const maxX = (rect.width * (scale - 1)) / (2 * scale) + 60;
+      const maxY = (rect.height * (scale - 1)) / (2 * scale) + 60;
+      translateX = Math.max(-maxX, Math.min(maxX, translateX));
+      translateY = Math.max(-maxY, Math.min(maxY, translateY));
+    }
+
+    function applyTransform(smooth = false) {
+      clampPan();
+      zoomLayer.style.transition = smooth ? 'transform 0.22s cubic-bezier(0.22, 1, 0.36, 1)' : 'none';
+      zoomLayer.style.transform = `scale(${scale}) translate3d(${translateX}px, ${translateY}px, 0)`;
+      btnZoomReset.textContent = `${Math.round(scale * 100)}%`;
+    }
+
+    function setZoom(newScale, smooth = true) {
+      scale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, newScale));
+      if (scale === 1) { translateX = 0; translateY = 0; }
+      applyTransform(smooth);
+    }
+
+    function resetZoom() {
+      scale = 1; translateX = 0; translateY = 0;
+      applyTransform(true);
+    }
+
+    /* Gestos de toque (celular): deslizar para o lado, pinça e duplo toque */
+    let touchMode = 'none', startX = 0, startY = 0, lastPanX = 0, lastPanY = 0;
+    let initialPinchDist = 0, initialPinchScale = 1, lastTapTime = 0;
+
+    viewCodice.addEventListener('touchstart', (e) => {
+      if (e.target.closest('button')) return;
+      if (e.touches.length === 2) {
+        touchMode = 'pinch';
+        initialPinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+        initialPinchScale = scale;
+        return;
+      }
+      if (e.touches.length === 1) {
+        const now = Date.now();
+        if (now - lastTapTime < 280) {
+          setZoom(scale > 1.2 ? 1 : 2.2, true);
+          lastTapTime = 0; touchMode = 'none';
+          return;
+        }
+        lastTapTime = now;
+        startX = e.touches[0].clientX; startY = e.touches[0].clientY;
+        lastPanX = translateX; lastPanY = translateY;
+        touchMode = scale > 1.02 ? 'pan' : 'swipe';
+      }
+    }, { passive: true });
+
+    viewCodice.addEventListener('touchmove', (e) => {
+      if (touchMode === 'pinch' && e.touches.length === 2) {
+        const dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+        if (initialPinchDist > 0) {
+          scale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, initialPinchScale * (dist / initialPinchDist)));
+          applyTransform(false);
+        }
+      } else if (touchMode === 'pan' && e.touches.length === 1 && scale > 1) {
+        translateX = lastPanX + (e.touches[0].clientX - startX) / scale;
+        translateY = lastPanY + (e.touches[0].clientY - startY) / scale;
+        applyTransform(false);
+      }
+    }, { passive: true });
+
+    viewCodice.addEventListener('touchend', (e) => {
+      if (touchMode === 'swipe' && e.changedTouches.length === 1 && scale <= 1.02) {
+        const dx = e.changedTouches[0].clientX - startX;
+        const dy = e.changedTouches[0].clientY - startY;
+        if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+          if (dx < 0) goToPage(currentIndex + 1, 'next');
+          else goToPage(currentIndex - 1, 'prev');
+        }
+      }
+      if (e.touches.length === 0) touchMode = 'none';
+    });
+
+    /* Arrastar com o mouse (PC) */
+    let mouseDown = false, mDownX = 0, mDownY = 0, mPanX = 0, mPanY = 0;
+
+    viewCodice.addEventListener('mousedown', (e) => {
+      if (e.button !== 0 || e.target.closest('button')) return;
+      mouseDown = true;
+      mDownX = e.clientX; mDownY = e.clientY;
+      mPanX = translateX; mPanY = translateY;
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!mouseDown || currentView !== 'codice') return;
+      if (scale > 1.02) {
+        translateX = mPanX + (e.clientX - mDownX) / scale;
+        translateY = mPanY + (e.clientY - mDownY) / scale;
+        applyTransform(false);
+      }
+    });
+
+    window.addEventListener('mouseup', (e) => {
+      if (!mouseDown) return;
+      mouseDown = false;
+      if (currentView === 'codice' && scale <= 1.02) {
+        const dx = e.clientX - mDownX;
+        const dy = e.clientY - mDownY;
+        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+          if (dx < 0) goToPage(currentIndex + 1, 'next');
+          else goToPage(currentIndex - 1, 'prev');
+        }
+      }
+    });
+
+    viewCodice.addEventListener('dblclick', (e) => {
+      if (e.target.closest('button')) return;
+      setZoom(scale > 1.2 ? 1 : 2.1, true);
+    });
+
+    viewCodice.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      setZoom(scale + (e.deltaY < 0 ? 0.25 : -0.25), false);
+    }, { passive: false });
+
+    /* Setas do teclado e Esc para voltar */
+    window.addEventListener('keydown', (e) => {
+      if (currentView !== 'codice') return;
+      if (e.key === 'ArrowRight') goToPage(currentIndex + 1, 'next');
+      else if (e.key === 'ArrowLeft') goToPage(currentIndex - 1, 'prev');
+      else if (e.key === 'Escape' && currentSubItem) openTopicBySlug(currentTopic.slug);
+    });
+
+    function openNotes() {
+      notesOverlay.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        notesBackdrop.classList.remove('opacity-0');
+        notesPanel.classList.remove('translate-y-full');
+      });
+    }
+    function closeNotes() {
+      notesBackdrop.classList.add('opacity-0');
+      notesPanel.classList.add('translate-y-full');
+      setTimeout(() => notesOverlay.classList.add('hidden'), 280);
+    }
+
+    btnOpenMenu.addEventListener('click', openMenu);
+    btnBackToList.addEventListener('click', () => {
+      if (currentTopic) openTopicBySlug(currentTopic.slug);
+    });
+    document.getElementById('btnOpenMenuFromCard').addEventListener('click', openMenu);
+    document.getElementById('btnCloseMenu').addEventListener('click', closeMenu);
+    menuBackdrop.addEventListener('click', closeMenu);
+
+    document.getElementById('btnCopyTopicLink').addEventListener('click', () => {
+      if (currentTopic) copySlugLink(currentTopic.slug);
+    });
+
+    document.getElementById('btnCopyPageLink').addEventListener('click', () => {
+      const page = activePages[currentIndex];
+      const slugToCopy = (currentSubItem && currentSubItem.slug) || (page && page.slug);
+      if (slugToCopy) copySlugLink(slugToCopy);
+    });
+
+    btnPrev.addEventListener('click', () => goToPage(currentIndex - 1, 'prev'));
+    btnNext.addEventListener('click', () => goToPage(currentIndex + 1, 'next'));
+    desktopPrev.addEventListener('click', () => goToPage(currentIndex - 1, 'prev'));
+    desktopNext.addEventListener('click', () => goToPage(currentIndex + 1, 'next'));
+    btnZoomOut.addEventListener('click', () => setZoom(scale - 0.35, true));
+    btnZoomReset.addEventListener('click', resetZoom);
+    btnZoomIn.addEventListener('click', () => setZoom(scale + 0.35, true));
+
+    btnToggleFS.addEventListener('click', () => document.body.classList.toggle('fullscreen-mode'));
+    btnExitFS.addEventListener('click', () => document.body.classList.remove('fullscreen-mode'));
+
+    document.getElementById('btnOpenNotes').addEventListener('click', openNotes);
+    document.getElementById('btnCloseNotes').addEventListener('click', closeNotes);
+    notesBackdrop.addEventListener('click', closeNotes);
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initTelegram();
+      renderSidebarTopics();
+
+      const startSlug = getStartParam();
+      if (startSlug) {
+        for (const topic of TOPICS) {
+          if (topic.itens) {
+            for (const item of topic.itens) {
+              if (item.slug === startSlug) {
+                openSubItemBook(topic, item, 0);
+                return;
+              }
+              const pIdx = (item.paginas || []).findIndex(p => p.slug === startSlug);
+              if (pIdx !== -1) {
+                openSubItemBook(topic, item, pIdx);
+                return;
+              }
+            }
+          }
+          if (topic.paginas) {
+            const pIdx = topic.paginas.findIndex(p => p.slug === startSlug);
+            if (pIdx !== -1) {
+              openTopicBySlug(topic.slug, pIdx);
+              return;
+            }
+          }
+          if (topic.slug === startSlug) {
+            openTopicBySlug(topic.slug);
+            return;
+          }
+        }
+      }
+      openTopicBySlug('conteudos');
+    });
+  </script>
+</body>
+</html>
